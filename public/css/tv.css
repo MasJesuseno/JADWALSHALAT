@@ -11,9 +11,9 @@ html, body {
   width: 100vw;
   height: 100vh;
   display: grid;
-  grid-template-rows: 11.5vh 1fr 16vh 6.2vh;
-  gap: 1.2vh;
-  padding: 1.4vh 1.6vw 1vh;
+  grid-template-rows: 11vh 1fr 15.2vh 5.6vh auto;
+  gap: 0.9vh;
+  padding: 1.2vh 1.6vw 0.65vh;
   background:
     radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.22), transparent 45%),
     radial-gradient(circle at 88% 85%, rgba(234, 179, 8, 0.16), transparent 42%),
@@ -657,6 +657,15 @@ html, body {
 @keyframes tickerScroll {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-100%); }
+}
+
+.tv-credit-footer {
+  text-align: center;
+  font-size: clamp(10px, 0.78vw, 14px);
+  font-weight: 600;
+  color: rgba(167, 243, 208, 0.78);
+  letter-spacing: 0.4px;
+  line-height: 1.2;
 }
 
 /* ==================== OVERLAY ADZAN / IQOMAH ==================== */
