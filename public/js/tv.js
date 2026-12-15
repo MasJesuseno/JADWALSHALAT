@@ -614,10 +614,7 @@
       if (prevSig !== nextSig) {
         elPublicMosqueSelect.dataset.sig = nextSig;
         elPublicMosqueSelect.innerHTML = data.mosques
-          .map((item) => {
-            const label = item.organization ? `${item.name} — ${item.organization}` : item.name;
-            return `<option value="${item.id}">${JSM.escapeHtml(label)} (${JSM.escapeHtml(item.city)})</option>`;
-          })
+          .map((item) => `<option value="${item.id}">${JSM.escapeHtml(item.name)}</option>`)
           .join('');
       }
       elPublicMosqueSelect.value = String(m.id);

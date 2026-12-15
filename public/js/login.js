@@ -52,10 +52,7 @@
       }
 
       mosqueSelect.innerHTML = mosquesList
-        .map((m) => {
-          const label = m.organization ? `${m.name} — ${m.organization}` : m.name;
-          return `<option value="${m.id}">${JSM.escapeHtml(label)} (${JSM.escapeHtml(m.city)})</option>`;
-        })
+        .map((m) => `<option value="${m.id}">${JSM.escapeHtml(m.name)}</option>`)
         .join('');
 
       updateMosqueMeta();
