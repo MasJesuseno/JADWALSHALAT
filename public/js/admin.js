@@ -78,6 +78,7 @@
       deleteBtn.hidden = false;
       sidebarImg.src = bustUrl;
       sidebarImg.hidden = false;
+      JSM.setFavicon(bustUrl);
     } else {
       previewImg.removeAttribute('src');
       previewImg.hidden = true;
@@ -85,6 +86,7 @@
       deleteBtn.hidden = true;
       sidebarImg.removeAttribute('src');
       sidebarImg.hidden = true;
+      JSM.setFavicon(null);
     }
   }
 

@@ -101,6 +101,27 @@ window.JSM = {
     return String(timeStr).slice(0, 5);
   },
 
+  setFavicon(photoUrl) {
+    const href = photoUrl || '/favicon.svg';
+    let link = document.getElementById('app-favicon') || document.querySelector('link[rel~="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.id = 'app-favicon';
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    if (href.endsWith('.svg')) {
+      link.type = 'image/svg+xml';
+    } else if (href.endsWith('.png')) {
+      link.type = 'image/png';
+    } else if (href.endsWith('.webp')) {
+      link.type = 'image/webp';
+    } else {
+      link.type = 'image/jpeg';
+    }
+    link.href = href;
+  },
+
   showToast(message, type = 'success') {
     let container = document.getElementById('toast-container');
     if (!container) {

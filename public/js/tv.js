@@ -581,10 +581,12 @@
       elMosquePhoto.src = m.photo_path;
       elMosquePhoto.hidden = false;
       elMosqueDefaultSvg.style.display = 'none';
+      JSM.setFavicon(m.photo_path);
     } else {
       elMosquePhoto.removeAttribute('src');
       elMosquePhoto.hidden = true;
       elMosqueDefaultSvg.style.display = '';
+      JSM.setFavicon(null);
     }
     if (m.organization) {
       elMosqueOrg.textContent = m.organization;

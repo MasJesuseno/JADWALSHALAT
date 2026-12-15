@@ -28,10 +28,12 @@
         photoEl.src = selected.photo_path;
         photoEl.hidden = false;
         svgEl.style.display = 'none';
+        JSM.setFavicon(selected.photo_path);
       } else {
         photoEl.removeAttribute('src');
         photoEl.hidden = true;
         svgEl.style.display = '';
+        JSM.setFavicon(null);
       }
     } else {
       mosqueMeta.textContent = '';
