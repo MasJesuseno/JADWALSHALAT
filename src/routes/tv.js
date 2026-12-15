@@ -59,7 +59,8 @@ router.get('/bootstrap', authenticate, async (req, res, next) => {
       [slides],
       [runningTexts],
       [audioFiles],
-      [murotalSchedules]
+      [murotalSchedules],
+      [preAdzanSchedules]
     ] = await Promise.all([
       getOrCacheDailySchedule(mosque, todayIso),
       getOrCacheDailySchedule(mosque, tomorrowIso),
@@ -91,6 +92,16 @@ router.get('/bootstrap', authenticate, async (req, res, next) => {
          WHERE ms.mosque_id = ? AND ms.is_enabled = 1 AND af.is_active = 1
          ORDER BY ms.play_time ASC, ms.id ASC`,
         [mosqueId]
+      ),
+      pool.query(
+        `SELECT pa.id, pa.title, pa.prayer_key, pa.minutes_before, pa.play_duration_seconds,
+                pa.days_of_week, pa.is_enabled,
+                af.id AS audio_file_id, af.title AS audio_title, af.file_path, af.mime_type, af.duration_seconds
+         FROM pre_adzan_schedules pa
+         INNER JOIN audio_files af ON af.id = pa.audio_file_id
+         WHERE pa.mosque_id = ? AND pa.is_enabled = 1 AND af.is_active = 1
+         ORDER BY FIELD(pa.prayer_key, 'subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'), pa.minutes_before DESC, pa.id ASC`,
+        [mosqueId]
       )
     ]);
 
@@ -118,6 +129,7 @@ router.get('/bootstrap', authenticate, async (req, res, next) => {
         adzanSubuh: activeAdzanSubuh
       },
       murotalSchedules,
+      preAdzanSchedules,
       slides,
       runningTexts
     });

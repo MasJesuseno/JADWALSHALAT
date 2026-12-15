@@ -26,7 +26,7 @@
         <button class="nav-item active" data-tab="tab-settings">🕌 Profil &amp; Jadwal Shalat</button>
         <button class="nav-item" data-tab="tab-slides">🖼 Galeri Foto Slide</button>
         <button class="nav-item" data-tab="tab-running">📢 Running Text</button>
-        <button class="nav-item" data-tab="tab-audio">🔊 Suara Adzan &amp; Murotal</button>
+        <button class="nav-item" data-tab="tab-audio">🔊 Adzan, Tarhim &amp; Murotal</button>
         <button class="nav-item" data-tab="tab-multi">🏢 Multi-Masjid &amp; Akun</button>
       </nav>
 
@@ -350,6 +350,7 @@
               <select id="audio-type" required>
                 <option value="adzan_regular">Adzan Reguler</option>
                 <option value="adzan_subuh">Adzan Subuh</option>
+                <option value="tarhim">Tarhim / Pra-Adzan</option>
                 <option value="murotal">Murotal Al-Quran</option>
               </select>
             </div>
@@ -385,6 +386,96 @@
                 </tr>
               </thead>
               <tbody id="audio-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Jadwal Tarhim / Audio Sebelum Adzan -->
+        <div class="card">
+          <h2 id="preadzan-form-title">Jadwal Tarhim &amp; Audio Sebelum Adzan</h2>
+          <p class="card-sub">Putar otomatis suara Tarhim atau Murotal beberapa menit sebelum waktu adzan tertentu. Jam mulai otomatis mengikuti perubahan jadwal shalat harian dan berhenti otomatis saat adzan tiba.</p>
+          <form id="preadzan-form" class="sub-form">
+            <input type="hidden" id="preadzan-edit-id" value="" />
+            <div class="form-grid-5">
+              <div class="field">
+                <label for="preadzan-title">Nama Jadwal *</label>
+                <input type="text" id="preadzan-title" placeholder="Contoh: Tarhim Menjelang Subuh" required />
+              </div>
+              <div class="field">
+                <label for="preadzan-audio-select">Pilih Audio Tarhim / Murotal *</label>
+                <select id="preadzan-audio-select" required></select>
+              </div>
+              <div class="field">
+                <label for="preadzan-prayer">Sebelum Adzan *</label>
+                <select id="preadzan-prayer" required>
+                  <option value="subuh">Subuh</option>
+                  <option value="dzuhur">Dzuhur</option>
+                  <option value="ashar">Ashar</option>
+                  <option value="maghrib">Maghrib</option>
+                  <option value="isya">Isya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="preadzan-minutes">Menit Sebelum Adzan *</label>
+                <input type="number" id="preadzan-minutes" min="1" max="120" value="5" required />
+              </div>
+              <div class="field">
+                <label for="preadzan-duration">Batas Durasi (Detik, 0 = Penuh)</label>
+                <input type="number" id="preadzan-duration" min="0" max="86400" value="0" placeholder="0 = s/d selesai/adzan" />
+              </div>
+            </div>
+
+            <div class="preset-group" style="margin-top:10px;">
+              <span>Preset Menit Sebelum Adzan:</span>
+              <button type="button" class="btn-chip" data-preadzan-min="3">3 Menit</button>
+              <button type="button" class="btn-chip" data-preadzan-min="5">5 Menit</button>
+              <button type="button" class="btn-chip" data-preadzan-min="10">10 Menit</button>
+              <button type="button" class="btn-chip" data-preadzan-min="15">15 Menit</button>
+              <button type="button" class="btn-chip" data-preadzan-min="20">20 Menit</button>
+            </div>
+
+            <div class="field" style="margin-top:12px;">
+              <label>Hari Aktif</label>
+              <div class="days-row">
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="0" checked /> Minggu</label>
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="1" checked /> Senin</label>
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="2" checked /> Selasa</label>
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="3" checked /> Rabu</label>
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="4" checked /> Kamis</label>
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="5" checked /> Jumat</label>
+                <label class="day-chip"><input type="checkbox" name="preadzan_day" value="6" checked /> Sabtu</label>
+                <button type="button" class="btn-chip" data-pa-days="0,1,2,3,4,5,6">Setiap Hari</button>
+                <button type="button" class="btn-chip" data-pa-days="1,2,3,4,5">Senin–Jumat</button>
+                <button type="button" class="btn-chip" data-pa-days="5">Khusus Jumat</button>
+              </div>
+            </div>
+
+            <div class="form-actions space-between">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="preadzan-enabled" checked /> Jadwal Aktif
+              </label>
+              <div class="inline-actions">
+                <button type="button" id="btn-preadzan-cancel" class="btn btn-secondary" hidden>Batal Edit</button>
+                <button type="submit" class="btn btn-primary">💾 Simpan Jadwal Tarhim</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:18px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sebelum Adzan</th>
+                  <th>Mulai</th>
+                  <th>Judul Jadwal</th>
+                  <th>File Audio</th>
+                  <th>Durasi</th>
+                  <th>Hari Aktif</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="preadzan-tbody"></tbody>
             </table>
           </div>
         </div>

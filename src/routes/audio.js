@@ -5,7 +5,7 @@ const { uploadAudio, safeDeleteUploadedFile } = require('../middleware/upload');
 
 const router = express.Router();
 
-const VALID_TYPES = new Set(['adzan_subuh', 'adzan_regular', 'murotal']);
+const VALID_TYPES = new Set(['adzan_subuh', 'adzan_regular', 'murotal', 'tarhim']);
 
 /**
  * GET /api/audio
@@ -49,7 +49,7 @@ router.post('/', authenticate, requireAdmin, uploadAudio.single('audio'), async 
     if (!VALID_TYPES.has(type)) {
       safeDeleteUploadedFile(`/uploads/audio/${req.file.filename}`);
       return res.status(400).json({
-        message: 'Tipe audio tidak valid. Pilih: adzan_regular, adzan_subuh, atau murotal.'
+        message: 'Tipe audio tidak valid. Pilih: adzan_regular, adzan_subuh, tarhim, atau murotal.'
       });
     }
 
@@ -193,7 +193,7 @@ router.put('/:id', authenticate, requireAdmin, uploadAudio.single('audio'), asyn
     if (!VALID_TYPES.has(type)) {
       if (req.file) safeDeleteUploadedFile(`/uploads/audio/${req.file.filename}`);
       return res.status(400).json({
-        message: 'Tipe audio tidak valid. Pilih: adzan_regular, adzan_subuh, atau murotal.'
+        message: 'Tipe audio tidak valid. Pilih: adzan_regular, adzan_subuh, tarhim, atau murotal.'
       });
     }
 

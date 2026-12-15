@@ -21,7 +21,7 @@
     'tab-settings': ['Profil, Lokasi & Jadwal Shalat', 'Atur koordinat, zona waktu, metode perhitungan, koreksi ihtiyath, iqomah & sinkronisasi MySQL.'],
     'tab-slides': ['Galeri Foto Slide Masjid', 'Unggah, urutkan, dan aktifkan foto kegiatan yang tampil di layar TV masjid ini.'],
     'tab-running': ['Running Text Pengumuman', 'Kelola teks pengumuman berjalan khusus untuk layar TV masjid ini.'],
-    'tab-audio': ['Suara Adzan & Jadwal Murotal', 'Ganti suara adzan Subuh/reguler, unggah file audio, uji putar, dan atur jadwal murotal otomatis.'],
+    'tab-audio': ['Suara Adzan, Tarhim & Murotal', 'Ganti suara adzan Subuh/reguler, unggah file audio, atur jadwal Tarhim sebelum adzan, dan jadwal murotal otomatis.'],
     'tab-multi': ['Multi-Masjid & Akun Pengguna', 'Kelola akun login masjid aktif dan daftarkan masjid baru di lokasi/zona waktu lain.']
   };
 
@@ -29,7 +29,16 @@
   let cachedAudio = [];
   let cachedRunning = [];
   let cachedMurotal = [];
+  let cachedPreAdzan = [];
   let cachedMonthDays = [];
+
+  const PRAYER_LABELS_MAP = {
+    subuh: 'Subuh',
+    dzuhur: 'Dzuhur',
+    ashar: 'Ashar',
+    maghrib: 'Maghrib',
+    isya: 'Isya'
+  };
 
   const audioPreview = document.getElementById('admin-audio-preview');
 
@@ -658,21 +667,25 @@
 
   async function loadAudioAndMurotal() {
     try {
-      const [audioData, murotalData] = await Promise.all([
+      const [audioData, murotalData, preAdzanData] = await Promise.all([
         JSM.apiFetch('/api/audio'),
-        JSM.apiFetch('/api/murotal')
+        JSM.apiFetch('/api/murotal'),
+        JSM.apiFetch('/api/pre-adzan')
       ]);
 
       cachedAudio = audioData.audioFiles || [];
       cachedMurotal = murotalData.schedules || [];
+      cachedPreAdzan = preAdzanData.schedules || [];
 
       const regCandidates = cachedAudio.filter((a) => a.type === 'adzan_regular' || a.type === 'adzan_subuh');
       const subuhCandidates = cachedAudio.filter((a) => a.type === 'adzan_subuh' || a.type === 'adzan_regular');
-      const murotalCandidates = cachedAudio.filter((a) => a.type === 'murotal');
+      const murotalCandidates = cachedAudio.filter((a) => a.type === 'murotal' || a.type === 'tarhim');
+      const preAdzanCandidates = cachedAudio.filter((a) => a.type === 'tarhim' || a.type === 'murotal');
 
       const regSel = document.getElementById('active-adzan-reg');
       const subuhSel = document.getElementById('active-adzan-subuh');
       const murSel = document.getElementById('murotal-audio-select');
+      const paSel = document.getElementById('preadzan-audio-select');
 
       regSel.innerHTML = regCandidates.length
         ? regCandidates.map((a) => `<option value="${a.id}">${JSM.escapeHtml(a.title)} (${a.type} • ${formatShortDuration(a.duration_seconds)})</option>`).join('')
@@ -689,10 +702,16 @@
         ? murotalListForSelect.map((a) => `<option value="${a.id}">${JSM.escapeHtml(a.title)} (${formatShortDuration(a.duration_seconds)})</option>`).join('')
         : '<option value="">Unggah file audio murotal terlebih dahulu</option>';
 
+      const paListForSelect = preAdzanCandidates.length ? preAdzanCandidates : cachedAudio;
+      paSel.innerHTML = paListForSelect.length
+        ? paListForSelect.map((a) => `<option value="${a.id}">${JSM.escapeHtml(a.title)} (${a.type} • ${formatShortDuration(a.duration_seconds)})</option>`).join('')
+        : '<option value="">Unggah file audio tarhim/murotal terlebih dahulu</option>';
+
       // Render tabel pustaka audio
       const typeLabels = {
         adzan_regular: '<span class="badge badge-amber">Adzan Reguler</span>',
         adzan_subuh: '<span class="badge badge-blue">Adzan Subuh</span>',
+        tarhim: '<span class="badge badge-purple">Tarhim / Pra-Adzan</span>',
         murotal: '<span class="badge badge-green">Murotal</span>'
       };
 
@@ -722,6 +741,41 @@
             })
             .join('')
         : '<tr><td colspan="6" class="empty-cell">Belum ada file audio.</td></tr>';
+
+      // Render tabel jadwal Tarhim / Pra-Adzan
+      const preAdzanTbody = document.getElementById('preadzan-tbody');
+      preAdzanTbody.innerHTML = cachedPreAdzan.length
+        ? cachedPreAdzan
+            .map((pa) => {
+              const daysText = String(pa.days_of_week || '')
+                .split(',')
+                .map((d) => DAY_LABELS[Number(d)] || '')
+                .filter(Boolean)
+                .join(', ');
+              const durLabel = Number(pa.play_duration_seconds) > 0
+                ? `<span class="badge badge-amber">Batas ${formatAudioDuration(pa.play_duration_seconds)}</span>`
+                : `<span class="badge">Penuh (${formatShortDuration(pa.audio_duration_seconds)})</span>`;
+              return `
+                <tr>
+                  <td><span class="badge badge-purple">${JSM.escapeHtml(PRAYER_LABELS_MAP[pa.prayer_key] || pa.prayer_key)}</span></td>
+                  <td><strong>-${pa.minutes_before} menit</strong></td>
+                  <td>${JSM.escapeHtml(pa.title)}</td>
+                  <td>${JSM.escapeHtml(pa.audio_title)}</td>
+                  <td>${durLabel}</td>
+                  <td>${JSM.escapeHtml(daysText)}</td>
+                  <td><span class="badge ${pa.is_enabled ? 'badge-green' : 'badge-red'}">${pa.is_enabled ? 'Aktif' : 'Nonaktif'}</span></td>
+                  <td>
+                    <div class="inline-actions">
+                      <button class="btn btn-secondary btn-sm" data-audio-play="${JSM.escapeHtml(pa.file_path)}">▶</button>
+                      <button class="btn btn-secondary btn-sm" data-pa-edit="${pa.id}">Edit</button>
+                      <button class="btn btn-secondary btn-sm" data-pa-toggle="${pa.id}">${pa.is_enabled ? 'Off' : 'On'}</button>
+                      <button class="btn btn-danger btn-sm" data-pa-del="${pa.id}">Hapus</button>
+                    </div>
+                  </td>
+                </tr>`;
+            })
+            .join('')
+        : '<tr><td colspan="8" class="empty-cell">Belum ada jadwal Tarhim / audio sebelum adzan.</td></tr>';
 
       // Render tabel jadwal murotal
       const murotalTbody = document.getElementById('murotal-tbody');
@@ -851,6 +905,122 @@
         JSM.showToast(res.message, 'success');
         if (document.getElementById('audio-edit-id').value === String(delId)) {
           resetAudioForm();
+        }
+        loadAudioAndMurotal();
+      } catch (err) {
+        JSM.showToast(err.message, 'error');
+      }
+    }
+  });
+
+  // ==================== JADWAL TARHIM / AUDIO SEBELUM ADZAN ====================
+  document.querySelectorAll('[data-preadzan-min]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('preadzan-minutes').value = btn.dataset.preadzanMin;
+    });
+  });
+
+  document.querySelectorAll('[data-pa-days]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const set = new Set(btn.dataset.paDays.split(','));
+      document.querySelectorAll('input[name="preadzan_day"]').forEach((cb) => {
+        cb.checked = set.has(cb.value);
+      });
+    });
+  });
+
+  function resetPreAdzanForm() {
+    document.getElementById('preadzan-edit-id').value = '';
+    document.getElementById('preadzan-form-title').textContent = 'Jadwal Tarhim & Audio Sebelum Adzan';
+    document.getElementById('preadzan-title').value = '';
+    document.getElementById('preadzan-prayer').value = 'subuh';
+    document.getElementById('preadzan-minutes').value = '5';
+    document.getElementById('preadzan-duration').value = '0';
+    document.getElementById('preadzan-enabled').checked = true;
+    document.querySelectorAll('input[name="preadzan_day"]').forEach((cb) => { cb.checked = true; });
+    document.getElementById('btn-preadzan-cancel').hidden = true;
+  }
+
+  document.getElementById('btn-preadzan-cancel').addEventListener('click', resetPreAdzanForm);
+
+  document.getElementById('preadzan-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('preadzan-edit-id').value;
+    const selectedDays = Array.from(document.querySelectorAll('input[name="preadzan_day"]:checked')).map((c) => c.value);
+    if (!selectedDays.length) {
+      JSM.showToast('Pilih minimal 1 hari aktif.', 'error');
+      return;
+    }
+
+    const payload = {
+      title: document.getElementById('preadzan-title').value.trim(),
+      audio_file_id: Number(document.getElementById('preadzan-audio-select').value),
+      prayer_key: document.getElementById('preadzan-prayer').value,
+      minutes_before: Math.max(1, Number(document.getElementById('preadzan-minutes').value) || 5),
+      play_duration_seconds: Math.max(0, Number(document.getElementById('preadzan-duration').value) || 0),
+      days_of_week: selectedDays.join(','),
+      is_enabled: document.getElementById('preadzan-enabled').checked ? 1 : 0
+    };
+
+    try {
+      const res = editId
+        ? await JSM.apiFetch(`/api/pre-adzan/${editId}`, { method: 'PUT', body: payload })
+        : await JSM.apiFetch('/api/pre-adzan', { method: 'POST', body: payload });
+      JSM.showToast(res.message, 'success');
+      resetPreAdzanForm();
+      loadAudioAndMurotal();
+    } catch (err) {
+      JSM.showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('preadzan-tbody').addEventListener('click', async (e) => {
+    const playPath = e.target.dataset?.audioPlay;
+    const editId = e.target.dataset?.paEdit;
+    const toggleId = e.target.dataset?.paToggle;
+    const delId = e.target.dataset?.paDel;
+
+    if (playPath) playPreviewUrl(playPath);
+
+    if (editId) {
+      const pa = cachedPreAdzan.find((x) => String(x.id) === String(editId));
+      if (!pa) return;
+      document.getElementById('preadzan-edit-id').value = pa.id;
+      document.getElementById('preadzan-form-title').textContent = `Edit Jadwal Tarhim: ${pa.title}`;
+      document.getElementById('preadzan-title').value = pa.title;
+      document.getElementById('preadzan-audio-select').value = String(pa.audio_file_id);
+      document.getElementById('preadzan-prayer').value = pa.prayer_key;
+      document.getElementById('preadzan-minutes').value = String(pa.minutes_before || 5);
+      document.getElementById('preadzan-duration').value = String(pa.play_duration_seconds || 0);
+      document.getElementById('preadzan-enabled').checked = Boolean(pa.is_enabled);
+      const daySet = new Set(String(pa.days_of_week).split(','));
+      document.querySelectorAll('input[name="preadzan_day"]').forEach((cb) => {
+        cb.checked = daySet.has(cb.value);
+      });
+      document.getElementById('btn-preadzan-cancel').hidden = false;
+      document.getElementById('preadzan-title').focus();
+    }
+
+    if (toggleId) {
+      const pa = cachedPreAdzan.find((x) => String(x.id) === String(toggleId));
+      if (!pa) return;
+      try {
+        await JSM.apiFetch(`/api/pre-adzan/${pa.id}`, {
+          method: 'PUT',
+          body: { is_enabled: pa.is_enabled ? 0 : 1 }
+        });
+        loadAudioAndMurotal();
+      } catch (err) {
+        JSM.showToast(err.message, 'error');
+      }
+    }
+
+    if (delId && confirm('Hapus jadwal Tarhim ini?')) {
+      try {
+        const res = await JSM.apiFetch(`/api/pre-adzan/${delId}`, { method: 'DELETE' });
+        JSM.showToast(res.message, 'success');
+        if (document.getElementById('preadzan-edit-id').value === String(delId)) {
+          resetPreAdzanForm();
         }
         loadAudioAndMurotal();
       } catch (err) {

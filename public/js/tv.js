@@ -32,6 +32,7 @@
     lastDateIso: '',
     triggeredAdzanKeys: new Set(),
     triggeredMurotalKeys: new Set(),
+    triggeredPreAdzanKeys: new Set(),
     overlay: {
       mode: null, // 'adzan' | 'iqomah' | 'shalat'
       prayerKey: null,
@@ -396,32 +397,117 @@
     }
   });
 
-  // ==================== MUROTAL SCHEDULER ====================
+  // ==================== MUROTAL & TARHIM (PRA-ADZAN) SCHEDULER ====================
+  function secondsToHm(totalSec) {
+    const s = ((Math.floor(totalSec) % 86400) + 86400) % 86400;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
   function updateNextMurotalText(nowParts) {
-    const list = state.bootstrap?.murotalSchedules || [];
-    if (!list.length) {
-      elMurotalNextInfo.textContent = 'Belum ada jadwal murotal aktif.';
+    const murotalList = state.bootstrap?.murotalSchedules || [];
+    const preAdzanList = state.bootstrap?.preAdzanSchedules || [];
+    const today = state.bootstrap?.schedules?.today || {};
+
+    if (!murotalList.length && !preAdzanList.length) {
+      elMurotalNextInfo.textContent = 'Belum ada jadwal tarhim atau murotal aktif.';
       return;
     }
 
-    const todayList = list.filter((m) =>
-      String(m.days_of_week || '')
-        .split(',')
-        .map((d) => d.trim())
-        .includes(String(nowParts.dayOfWeek))
-    );
+    const candidates = [];
 
-    const upcoming = todayList.find((m) => timeStrToSeconds(m.play_time) > nowParts.secondsSinceMidnight);
-    if (upcoming) {
-      elMurotalNextInfo.innerHTML = `Jadwal berikutnya: <strong>${JSM.escapeHtml(upcoming.title)}</strong> pukul <strong>${JSM.formatShortTime(upcoming.play_time)}</strong>`;
-    } else {
-      const first = list[0];
-      const daysLabel = String(first.days_of_week)
-        .split(',')
-        .map((d) => DAY_SHORT[Number(d)] || '')
-        .filter(Boolean)
-        .join(', ');
-      elMurotalNextInfo.innerHTML = `Murotal terjadwal: <strong>${JSM.escapeHtml(first.title)}</strong> (${JSM.formatShortTime(first.play_time)} • ${daysLabel})`;
+    for (const m of murotalList) {
+      const days = String(m.days_of_week || '').split(',').map((d) => d.trim());
+      if (!days.includes(String(nowParts.dayOfWeek))) continue;
+      const startSec = timeStrToSeconds(m.play_time);
+      if (startSec > nowParts.secondsSinceMidnight) {
+        candidates.push({
+          startSec,
+          html: `Berikutnya: <strong>${JSM.escapeHtml(m.title)}</strong> pukul <strong>${JSM.formatShortTime(m.play_time)}</strong>`
+        });
+      }
+    }
+
+    for (const pa of preAdzanList) {
+      const days = String(pa.days_of_week || '').split(',').map((d) => d.trim());
+      if (!days.includes(String(nowParts.dayOfWeek))) continue;
+      const prayerSec = timeStrToSeconds(today[pa.prayer_key]);
+      if (!prayerSec) continue;
+      const startSec = prayerSec - Number(pa.minutes_before || 5) * 60;
+      if (startSec > nowParts.secondsSinceMidnight) {
+        const pLabel = PRAYER_LABELS[pa.prayer_key] || pa.prayer_key;
+        candidates.push({
+          startSec,
+          html: `Tarhim berikutnya: <strong>${JSM.escapeHtml(pa.title)}</strong> pukul <strong>${secondsToHm(startSec)}</strong> (-${pa.minutes_before} mnt ${pLabel})`
+        });
+      }
+    }
+
+    if (candidates.length) {
+      candidates.sort((a, b) => a.startSec - b.startSec);
+      elMurotalNextInfo.innerHTML = candidates[0].html;
+      return;
+    }
+
+    if (preAdzanList.length) {
+      const pa = preAdzanList[0];
+      const pLabel = PRAYER_LABELS[pa.prayer_key] || pa.prayer_key;
+      elMurotalNextInfo.innerHTML = `Tarhim terjadwal: <strong>${JSM.escapeHtml(pa.title)}</strong> (-${pa.minutes_before} mnt sebelum ${pLabel})`;
+      return;
+    }
+
+    const first = murotalList[0];
+    const daysLabel = String(first.days_of_week)
+      .split(',')
+      .map((d) => DAY_SHORT[Number(d)] || '')
+      .filter(Boolean)
+      .join(', ');
+    elMurotalNextInfo.innerHTML = `Murotal terjadwal: <strong>${JSM.escapeHtml(first.title)}</strong> (${JSM.formatShortTime(first.play_time)} • ${daysLabel})`;
+  }
+
+  function checkPreAdzanTrigger(nowParts) {
+    if (state.overlay.mode) return;
+    const list = state.bootstrap?.preAdzanSchedules || [];
+    const today = state.bootstrap?.schedules?.today || {};
+    if (!list.length) return;
+
+    for (const sched of list) {
+      const activeDays = String(sched.days_of_week || '').split(',').map((d) => d.trim());
+      if (!activeDays.includes(String(nowParts.dayOfWeek))) continue;
+
+      const prayerSec = timeStrToSeconds(today[sched.prayer_key]);
+      if (!prayerSec) continue;
+
+      const triggerSec = prayerSec - Number(sched.minutes_before || 5) * 60;
+      const triggerKey = `${nowParts.isoDate}-pa-${sched.id}-${sched.prayer_key}`;
+
+      if (
+        nowParts.secondsSinceMidnight >= triggerSec &&
+        nowParts.secondsSinceMidnight <= triggerSec + 5 &&
+        !state.triggeredPreAdzanKeys.has(triggerKey)
+      ) {
+        state.triggeredPreAdzanKeys.add(triggerKey);
+        stopMurotalPlayback();
+
+        const pLabel = PRAYER_LABELS[sched.prayer_key] || sched.prayer_key;
+        const limitSec = Number(sched.play_duration_seconds || 0);
+        const durSuffix = limitSec > 0 ? ` (${formatDurationMS(limitSec)})` : '';
+        elMurotalNpTitle.textContent = `${sched.title || sched.audio_title || 'Tarhim'} — Menjelang ${pLabel}${durSuffix}`;
+        elMurotalNowPlaying.hidden = false;
+
+        murotalPlayer.src = sched.file_path;
+        murotalPlayer.currentTime = 0;
+        murotalPlayer.play().then(() => {
+          if (limitSec > 0) {
+            state.murotalStopTimerId = setTimeout(stopMurotalPlayback, limitSec * 1000);
+          }
+        }).catch((err) => {
+          console.warn('Autoplay tarhim diblokir browser TV:', err.message);
+          stopMurotalPlayback();
+        });
+        break;
+      }
     }
   }
 
@@ -528,6 +614,7 @@
       state.lastDateIso = nowParts.isoDate;
       state.triggeredAdzanKeys.clear();
       state.triggeredMurotalKeys.clear();
+      state.triggeredPreAdzanKeys.clear();
       fetchBootstrap();
       return;
     }
@@ -612,8 +699,9 @@
       }
     }
 
-    // Cek jadwal murotal otomatis & update label jadwal berikutnya
+    // Cek jadwal tarhim (pra-adzan) & murotal otomatis + update label jadwal berikutnya
     updateNextMurotalText(nowParts);
+    checkPreAdzanTrigger(nowParts);
     checkMurotalTrigger(nowParts);
   }
 

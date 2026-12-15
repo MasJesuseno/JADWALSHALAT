@@ -15,6 +15,7 @@ const slidesRoutes = require('./routes/slides');
 const runningTextsRoutes = require('./routes/runningTexts');
 const audioRoutes = require('./routes/audio');
 const murotalRoutes = require('./routes/murotal');
+const preAdzanRoutes = require('./routes/preAdzan');
 const usersRoutes = require('./routes/users');
 
 const app = express();
@@ -75,6 +76,7 @@ app.use('/api/slides', slidesRoutes);
 app.use('/api/running-texts', runningTextsRoutes);
 app.use('/api/audio', audioRoutes);
 app.use('/api/murotal', murotalRoutes);
+app.use('/api/pre-adzan', preAdzanRoutes);
 app.use('/api/users', usersRoutes);
 
 // Static Frontend & Uploaded Assets
