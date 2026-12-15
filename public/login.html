@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Jadwal Shalat Digital TV Masjid</title>
+  <link rel="stylesheet" href="/css/common.css" />
+  <link rel="stylesheet" href="/css/login.css" />
+</head>
+<body>
+  <div class="login-bg">
+    <div class="login-pattern"></div>
+    <main class="login-card">
+      <div class="login-header">
+        <div class="brand-emblem" aria-hidden="true">
+          <img id="login-mosque-photo" class="login-mosque-photo" alt="Foto Masjid" hidden />
+          <svg id="login-default-svg" viewBox="0 0 64 64" width="44" height="44" fill="none">
+            <path d="M32 6C32 6 18 18 18 31H46C46 18 32 6 32 6Z" fill="#facc15"/>
+            <rect x="12" y="31" width="40" height="24" rx="3" fill="#10b981"/>
+            <path d="M32 37C28 37 26 41 26 55H38C38 41 36 37 32 37Z" fill="#052e2b"/>
+            <rect x="6" y="18" width="5" height="37" rx="1.5" fill="#fde047"/>
+            <rect x="53" y="18" width="5" height="37" rx="1.5" fill="#fde047"/>
+          </svg>
+        </div>
+        <h1>Jadwal Shalat Digital</h1>
+        <p class="subtitle">Sistem Layar TV Multi-Masjid • Dompet Dhuafa</p>
+      </div>
+
+      <form id="login-form" class="login-form" autocomplete="on">
+        <div class="form-group">
+          <label for="mosque-select">Pilih Masjid</label>
+          <select id="mosque-select" name="mosque_id" required>
+            <option value="">Memuat daftar masjid...</option>
+          </select>
+          <small id="mosque-meta" class="field-hint"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Contoh: admin atau tv_kordofa"
+            required
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Masukkan password akun"
+              required
+              autocomplete="current-password"
+            />
+            <button type="button" id="toggle-password" class="toggle-pw-btn" title="Tampilkan password">👁</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tujuan Setelah Login</label>
+          <div class="mode-selector">
+            <label class="mode-option">
+              <input type="radio" name="target_mode" value="tv" checked />
+              <span class="mode-card">
+                <strong>📺 Mode TV (Full-Screen)</strong>
+                <small>Tampilan jadwal shalat layar TV masjid</small>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="target_mode" value="admin" />
+              <span class="mode-card">
+                <strong>⚙ Panel Pengaturan</strong>
+                <small>Kelola jadwal, foto, running text &amp; audio</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div id="login-error" class="alert-error" hidden></div>
+
+        <button type="submit" id="login-btn" class="btn-primary">
+          Masuk ke Sistem
+        </button>
+      </form>
+
+      <footer class="login-footer">
+        <span>Pengganti Jasma • Multi-Masjid Edition (Node.js + MySQL)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

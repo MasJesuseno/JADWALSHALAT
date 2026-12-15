@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Pengaturan — Jadwal Shalat Digital TV Masjid</title>
+  <link rel="stylesheet" href="/css/common.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-row">
+          <img id="sidebar-mosque-photo" class="sidebar-mosque-photo" alt="Foto Masjid" hidden />
+          <div>
+            <div class="brand-title">Jadwal Shalat TV</div>
+            <div id="sidebar-mosque-name" class="brand-mosque">Memuat masjid...</div>
+          </div>
+        </div>
+        <div id="sidebar-user-badge" class="brand-user"></div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="tab-settings">🕌 Profil &amp; Jadwal Shalat</button>
+        <button class="nav-item" data-tab="tab-slides">🖼 Galeri Foto Slide</button>
+        <button class="nav-item" data-tab="tab-running">📢 Running Text</button>
+        <button class="nav-item" data-tab="tab-audio">🔊 Suara Adzan &amp; Murotal</button>
+        <button class="nav-item" data-tab="tab-multi">🏢 Multi-Masjid &amp; Akun</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/tv" class="btn-tv-link">📺 Buka Layar TV</a>
+        <button id="btn-admin-logout" class="btn-logout">Keluar / Ganti Masjid</button>
+      </div>
+    </aside>
+
+    <!-- ==================== CONTENT ==================== -->
+    <main class="admin-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Profil, Lokasi &amp; Jadwal Shalat</h1>
+          <p id="page-subtitle" class="topbar-sub">Kelola konfigurasi khusus masjid aktif secara terisolasi.</p>
+        </div>
+        <div class="topbar-actions">
+          <a href="/tv" class="btn btn-outline">📺 Lihat Mode TV</a>
+        </div>
+      </header>
+
+      <!-- ==================== TAB 1: PROFIL & JADWAL SHALAT ==================== -->
+      <section id="tab-settings" class="tab-panel active">
+        <!-- Kartu Ubah Foto / Logo Masjid -->
+        <form id="mosque-photo-form" class="card mosque-photo-card">
+          <div class="mosque-photo-preview-wrap">
+            <div class="mosque-photo-box">
+              <img id="mosque-photo-preview" alt="Foto Masjid" hidden />
+              <div id="mosque-photo-placeholder" class="mosque-photo-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="48" height="48" fill="none">
+                  <path d="M32 6C32 6 18 18 18 31H46C46 18 32 6 32 6Z" fill="#eab308"/>
+                  <rect x="12" y="31" width="40" height="24" rx="3" fill="#10b981"/>
+                  <path d="M32 37C28 37 26 41 26 55H38C38 41 36 37 32 37Z" fill="#052e2b"/>
+                  <rect x="6" y="18" width="5" height="37" rx="1.5" fill="#facc15"/>
+                  <rect x="53" y="18" width="5" height="37" rx="1.5" fill="#facc15"/>
+                </svg>
+              </div>
+            </div>
+            <div class="mosque-photo-controls">
+              <h2>Foto / Logo Profil Masjid</h2>
+              <p class="card-sub" style="margin-bottom:10px;">
+                Foto ini ditampilkan pada header layar TV masjid, halaman Login, dan Panel Pengaturan. Format JPG, PNG, WebP, atau SVG (maks. 10 MB).
+              </p>
+              <div class="inline-actions">
+                <input type="file" id="mosque-photo-file" accept="image/*" style="max-width:300px;" />
+                <button type="submit" id="btn-upload-mosque-photo" class="btn btn-primary">⬆ Simpan Foto Masjid</button>
+                <button type="button" id="btn-delete-mosque-photo" class="btn btn-danger" hidden>Hapus Foto</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <form id="mosque-settings-form" class="card">
+          <div class="card-header">
+            <h2>Identitas, Koordinat &amp; Zona Waktu Masjid</h2>
+            <div class="preset-group">
+              <span>Preset Lokasi:</span>
+              <button type="button" class="btn-chip" data-preset="kordofa">Masjid Kordofa (Jaksel)</button>
+              <button type="button" class="btn-chip" data-preset="makassar">Makassar (WITA)</button>
+              <button type="button" class="btn-chip" data-preset="jayapura">Jayapura (WIT)</button>
+              <button type="button" class="btn-chip" data-preset="surabaya">Surabaya (WIB)</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="s-name">Nama Masjid</label>
+              <input type="text" id="s-name" required />
+            </div>
+            <div class="field">
+              <label for="s-org">Organisasi / Yayasan</label>
+              <input type="text" id="s-org" placeholder="Contoh: Dompet Dhuafa" />
+            </div>
+            <div class="field">
+              <label for="s-city">Kota / Kabupaten</label>
+              <input type="text" id="s-city" required />
+            </div>
+            <div class="field">
+              <label for="s-address">Alamat Lengkap</label>
+              <input type="text" id="s-address" />
+            </div>
+            <div class="field">
+              <label for="s-lat">Latitude</label>
+              <input type="number" step="0.0000001" id="s-lat" required />
+            </div>
+            <div class="field">
+              <label for="s-lng">Longitude</label>
+              <input type="number" step="0.0000001" id="s-lng" required />
+            </div>
+            <div class="field">
+              <label for="s-tz">Zona Waktu (IANA Timezone)</label>
+              <select id="s-tz"></select>
+            </div>
+            <div class="field">
+              <label for="s-method">Metode Perhitungan Jadwal Shalat</label>
+              <select id="s-method"></select>
+            </div>
+            <div class="field">
+              <label for="s-madhab">Madzhab Ashar</label>
+              <select id="s-madhab">
+                <option value="Shafi">Syafi'i / Jumhur (Standar Indonesia)</option>
+                <option value="Hanafi">Hanafi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s-hijri-offset">Koreksi Tanggal Hijriyah (Hari)</label>
+              <select id="s-hijri-offset">
+                <option value="-2">-2 Hari</option>
+                <option value="-1">-1 Hari</option>
+                <option value="0">0 (Standar Ummul Qura)</option>
+                <option value="1">+1 Hari</option>
+                <option value="2">+2 Hari</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="s-slide-interval">Interval Ganti Foto Slide (Detik)</label>
+              <input type="number" min="3" max="300" id="s-slide-interval" required />
+            </div>
+            <div class="field">
+              <label for="s-adzan-dur">Durasi Overlay Adzan (Detik)</label>
+              <input type="number" min="15" max="600" id="s-adzan-dur" required />
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <h3>Koreksi Menit (Ihtiyath) per Waktu Shalat</h3>
+          <div class="form-grid-4">
+            <div class="field"><label for="ih-imsak">Imsak</label><input type="number" id="ih-imsak" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-subuh">Subuh</label><input type="number" id="ih-subuh" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-terbit">Terbit</label><input type="number" id="ih-terbit" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-dhuha">Dhuha</label><input type="number" id="ih-dhuha" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-dzuhur">Dzuhur</label><input type="number" id="ih-dzuhur" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-ashar">Ashar</label><input type="number" id="ih-ashar" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-maghrib">Maghrib</label><input type="number" id="ih-maghrib" min="-30" max="30" /></div>
+            <div class="field"><label for="ih-isya">Isya</label><input type="number" id="ih-isya" min="-30" max="30" /></div>
+          </div>
+
+          <hr class="divider" />
+
+          <h3>Durasi Hitung Mundur Iqomah (Menit)</h3>
+          <div class="form-grid-5">
+            <div class="field"><label for="iq-subuh">Subuh</label><input type="number" id="iq-subuh" min="1" max="60" /></div>
+            <div class="field"><label for="iq-dzuhur">Dzuhur</label><input type="number" id="iq-dzuhur" min="1" max="60" /></div>
+            <div class="field"><label for="iq-ashar">Ashar</label><input type="number" id="iq-ashar" min="1" max="60" /></div>
+            <div class="field"><label for="iq-maghrib">Maghrib</label><input type="number" id="iq-maghrib" min="1" max="60" /></div>
+            <div class="field"><label for="iq-isya">Isya</label><input type="number" id="iq-isya" min="1" max="60" /></div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="s-new-pin">Ubah PIN Akses Pengaturan dari Layar TV (Opsional)</label>
+              <input type="password" id="s-new-pin" placeholder="Kosongkan jika tidak ingin mengubah PIN (min 4 digit)" />
+            </div>
+            <div class="field align-end">
+              <button type="submit" class="btn btn-primary">💾 Simpan Pengaturan &amp; Hitung Ulang Jadwal</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Sinkronisasi & Tabel Jadwal Bulanan MySQL -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Sinkronisasi &amp; Preview Jadwal Shalat (MySQL)</h2>
+              <p class="card-sub">Simpan jadwal ke tabel <code>prayer_schedules</code> MySQL atau sesuaikan manual per tanggal.</p>
+            </div>
+            <div class="inline-actions">
+              <select id="sched-month"></select>
+              <input type="number" id="sched-year" style="width:92px" />
+              <button type="button" id="btn-sync-30" class="btn btn-secondary">🔄 Sinkron 30 Hari</button>
+              <button type="button" id="btn-sync-365" class="btn btn-primary">📅 Sinkron 1 Tahun ke MySQL</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Imsak</th>
+                  <th>Subuh</th>
+                  <th>Terbit</th>
+                  <th>Dhuha</th>
+                  <th>Dzuhur</th>
+                  <th>Ashar</th>
+                  <th>Maghrib</th>
+                  <th>Isya</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-tbody">
+                <tr><td colspan="11" class="empty-cell">Memuat jadwal bulanan...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: GALERI FOTO SLIDE ==================== -->
+      <section id="tab-slides" class="tab-panel">
+        <form id="slide-upload-form" class="card">
+          <h2>Unggah Foto Slide Baru</h2>
+          <p class="card-sub">Disarankan resolusi landscape 16:9 (1920x1080 atau 1600x900), format JPG/PNG/WebP/SVG.</p>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="slide-file">File Foto *</label>
+              <input type="file" id="slide-file" accept="image/*" required />
+            </div>
+            <div class="field">
+              <label for="slide-title">Judul Slide (Opsional)</label>
+              <input type="text" id="slide-title" placeholder="Contoh: Kajian Ba'da Dzuhur" />
+            </div>
+            <div class="field">
+              <label for="slide-caption">Keterangan Singkat (Opsional)</label>
+              <input type="text" id="slide-caption" placeholder="Contoh: Setiap Senin - Kamis di Masjid Kordofa" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">⬆ Unggah Foto Slide</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Daftar Foto Slide Masjid Aktif</h2>
+            <span id="slides-count" class="badge">0 foto</span>
+          </div>
+          <div id="slides-grid" class="slides-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RUNNING TEXT ==================== -->
+      <section id="tab-running" class="tab-panel">
+        <form id="running-form" class="card">
+          <h2 id="running-form-title">Tambah Running Text Pengumuman</h2>
+          <input type="hidden" id="running-edit-id" value="" />
+          <div class="field">
+            <label for="running-content">Isi Pengumuman Berjalan *</label>
+            <textarea id="running-content" rows="3" placeholder="Tulis pengumuman masjid yang akan berjalan di bagian bawah layar TV..." required></textarea>
+          </div>
+          <div class="form-grid-3" style="margin-top:12px;">
+            <div class="field">
+              <label for="running-order">Urutan Tampil</label>
+              <input type="number" id="running-order" value="1" min="0" />
+            </div>
+            <div class="field checkbox-field">
+              <label><input type="checkbox" id="running-active" checked /> Aktif tampil di layar TV</label>
+            </div>
+            <div class="field align-end inline-actions">
+              <button type="button" id="btn-running-cancel" class="btn btn-secondary" hidden>Batal Edit</button>
+              <button type="submit" class="btn btn-primary">💾 Simpan Running Text</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="card">
+          <h2>Daftar Running Text</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:70px">Urutan</th>
+                  <th>Isi Pengumuman</th>
+                  <th style="width:110px">Status</th>
+                  <th style="width:190px">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="running-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: AUDIO ADZAN & JADWAL MUROTAL ==================== -->
+      <section id="tab-audio" class="tab-panel">
+        <!-- Pilih Suara Adzan Aktif -->
+        <div class="card">
+          <h2>Suara Adzan Aktif di Layar TV</h2>
+          <p class="card-sub">Pilih suara Adzan Reguler (Dzuhur, Ashar, Maghrib, Isya) dan Adzan Subuh khusus masjid ini.</p>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="active-adzan-reg">Adzan Reguler Aktif</label>
+              <div class="inline-select-play">
+                <select id="active-adzan-reg"></select>
+                <button type="button" id="btn-test-adzan-reg" class="btn btn-secondary">▶ Test</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="active-adzan-subuh">Adzan Subuh Aktif</label>
+              <div class="inline-select-play">
+                <select id="active-adzan-subuh"></select>
+                <button type="button" id="btn-test-adzan-subuh" class="btn btn-secondary">▶ Test</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="btn-save-active-adzan" class="btn btn-primary">💾 Simpan Pilihan Suara Adzan</button>
+            <button type="button" id="btn-stop-preview" class="btn btn-secondary">■ Stop Audio Preview</button>
+          </div>
+        </div>
+
+        <!-- Upload / Edit Audio -->
+        <form id="audio-upload-form" class="card">
+          <h2 id="audio-form-title">Unggah File Audio Adzan / Murotal (MP3 / WAV / OGG / M4A)</h2>
+          <p id="audio-form-sub" class="card-sub">Durasi audio terdeteksi otomatis saat memilih file dan dapat disesuaikan manual.</p>
+          <input type="hidden" id="audio-edit-id" value="" />
+          <div class="form-grid-4">
+            <div class="field">
+              <label for="audio-file" id="audio-file-label">File Audio *</label>
+              <input type="file" id="audio-file" accept="audio/*,.mp3,.wav,.ogg,.m4a" required />
+            </div>
+            <div class="field">
+              <label for="audio-title">Judul Audio *</label>
+              <input type="text" id="audio-title" placeholder="Contoh: Adzan Makkah / Murotal Al-Kahfi" required />
+            </div>
+            <div class="field">
+              <label for="audio-type">Kategori Audio *</label>
+              <select id="audio-type" required>
+                <option value="adzan_regular">Adzan Reguler</option>
+                <option value="adzan_subuh">Adzan Subuh</option>
+                <option value="murotal">Murotal Al-Quran</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="audio-duration">Durasi (Detik)</label>
+              <input type="number" id="audio-duration" min="0" max="86400" value="0" placeholder="Otomatis / manual (detik)" />
+            </div>
+          </div>
+          <div class="form-actions space-between">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="audio-set-active" /> Langsung jadikan suara adzan aktif (jika tipe Adzan)
+            </label>
+            <div class="inline-actions">
+              <button type="button" id="btn-audio-cancel" class="btn btn-secondary" hidden>Batal Edit</button>
+              <button type="submit" id="btn-audio-submit" class="btn btn-primary">⬆ Unggah File Audio</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Pustaka File Audio -->
+        <div class="card">
+          <h2>Pustaka File Audio Masjid</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Judul</th>
+                  <th>Kategori</th>
+                  <th>Durasi</th>
+                  <th>Ukuran</th>
+                  <th>Preview / Test Play</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="audio-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Jadwal Murotal pada Jam Tertentu -->
+        <div class="card">
+          <h2 id="murotal-form-title">Jadwal Pemutaran Murotal Otomatis</h2>
+          <p class="card-sub">Atur jam, batas durasi pemutaran, dan hari aktif pemutaran murotal otomatis pada layar TV masjid ini.</p>
+          <form id="murotal-form" class="sub-form">
+            <input type="hidden" id="murotal-edit-id" value="" />
+            <div class="form-grid-4">
+              <div class="field">
+                <label for="murotal-title">Nama Jadwal *</label>
+                <input type="text" id="murotal-title" placeholder="Contoh: Murotal Al-Kahfi Jumat" required />
+              </div>
+              <div class="field">
+                <label for="murotal-audio-select">Pilih Audio Murotal *</label>
+                <select id="murotal-audio-select" required></select>
+              </div>
+              <div class="field">
+                <label for="murotal-time">Jam Putar (HH:mm) *</label>
+                <input type="time" id="murotal-time" value="11:15" required />
+              </div>
+              <div class="field">
+                <label for="murotal-duration">Durasi Putar (Detik, 0 = Penuh)</label>
+                <input type="number" id="murotal-duration" min="0" max="86400" value="0" placeholder="0 = putar penuh" />
+              </div>
+            </div>
+
+            <div class="preset-group" style="margin-top:10px;">
+              <span>Preset Durasi Putar:</span>
+              <button type="button" class="btn-chip" data-murotal-dur="0">Penuh (Sesuai Audio)</button>
+              <button type="button" class="btn-chip" data-murotal-dur="300">5 Menit (300 dtk)</button>
+              <button type="button" class="btn-chip" data-murotal-dur="600">10 Menit (600 dtk)</button>
+              <button type="button" class="btn-chip" data-murotal-dur="900">15 Menit (900 dtk)</button>
+              <button type="button" class="btn-chip" data-murotal-dur="1800">30 Menit (1800 dtk)</button>
+            </div>
+
+            <div class="field" style="margin-top:12px;">
+              <label>Hari Aktif</label>
+              <div class="days-row">
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="0" checked /> Minggu</label>
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="1" checked /> Senin</label>
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="2" checked /> Selasa</label>
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="3" checked /> Rabu</label>
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="4" checked /> Kamis</label>
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="5" checked /> Jumat</label>
+                <label class="day-chip"><input type="checkbox" name="murotal_day" value="6" checked /> Sabtu</label>
+                <button type="button" class="btn-chip" data-days="0,1,2,3,4,5,6">Setiap Hari</button>
+                <button type="button" class="btn-chip" data-days="1,2,3,4,5">Senin–Jumat</button>
+                <button type="button" class="btn-chip" data-days="5">Khusus Jumat</button>
+              </div>
+            </div>
+
+            <div class="form-actions space-between">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="murotal-enabled" checked /> Jadwal Aktif
+              </label>
+              <div class="inline-actions">
+                <button type="button" id="btn-murotal-cancel" class="btn btn-secondary" hidden>Batal Edit</button>
+                <button type="submit" class="btn btn-primary">💾 Simpan Jadwal Murotal</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:18px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Jam</th>
+                  <th>Judul Jadwal</th>
+                  <th>File Audio</th>
+                  <th>Durasi</th>
+                  <th>Hari Aktif</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="murotal-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: MULTI-MASJID & AKUN PENGGUNA ==================== -->
+      <section id="tab-multi" class="tab-panel">
+        <!-- Kelola Akun Pengguna Masjid Aktif -->
+        <div class="card">
+          <h2>Akun Login Masjid Aktif</h2>
+          <form id="user-create-form" class="sub-form">
+            <div class="form-grid-4">
+              <div class="field">
+                <label for="u-username">Username *</label>
+                <input type="text" id="u-username" placeholder="Contoh: tv_lobby" required />
+              </div>
+              <div class="field">
+                <label for="u-fullname">Nama Lengkap</label>
+                <input type="text" id="u-fullname" placeholder="Operator TV Lantai 1" />
+              </div>
+              <div class="field">
+                <label for="u-password">Password (min 6) *</label>
+                <input type="password" id="u-password" minlength="6" required />
+              </div>
+              <div class="field">
+                <label for="u-role">Role</label>
+                <select id="u-role">
+                  <option value="tv_display">TV Display (Layar TV)</option>
+                  <option value="admin">Admin Masjid</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">+ Tambah Akun Login</button>
+            </div>
+          </form>
+
+          <div class="table-wrap" style="margin-top:16px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Nama</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Login Terakhir</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tambah Masjid Baru (Multi-Masjid) -->
+        <form id="new-mosque-form" class="card">
+          <h2>Tambah Masjid Baru (Multi-Masjid)</h2>
+          <p class="card-sub">Daftarkan masjid lain di kota/zona waktu berbeda beserta akun login awalnya. Masjid baru langsung muncul di dropdown halaman Login.</p>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="nm-name">Nama Masjid *</label>
+              <input type="text" id="nm-name" placeholder="Contoh: Masjid Al-Madinah Parung" required />
+            </div>
+            <div class="field">
+              <label for="nm-org">Organisasi / Yayasan</label>
+              <input type="text" id="nm-org" value="Dompet Dhuafa" />
+            </div>
+            <div class="field">
+              <label for="nm-city">Kota / Kabupaten *</label>
+              <input type="text" id="nm-city" placeholder="Contoh: Bogor / Makassar / Jayapura" required />
+            </div>
+            <div class="field">
+              <label for="nm-lat">Latitude *</label>
+              <input type="number" step="0.0000001" id="nm-lat" placeholder="-6.4167" required />
+            </div>
+            <div class="field">
+              <label for="nm-lng">Longitude *</label>
+              <input type="number" step="0.0000001" id="nm-lng" placeholder="106.7333" required />
+            </div>
+            <div class="field">
+              <label for="nm-tz">Zona Waktu *</label>
+              <select id="nm-tz">
+                <option value="Asia/Jakarta">WIB - Asia/Jakarta</option>
+                <option value="Asia/Makassar">WITA - Asia/Makassar</option>
+                <option value="Asia/Jayapura">WIT - Asia/Jayapura</option>
+                <option value="Asia/Pontianak">WIB - Asia/Pontianak</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="nm-admin-user">Username Admin Awal *</label>
+              <input type="text" id="nm-admin-user" value="admin" required />
+            </div>
+            <div class="field">
+              <label for="nm-admin-pass">Password Admin Awal *</label>
+              <input type="password" id="nm-admin-pass" minlength="6" placeholder="Min 6 karakter" required />
+            </div>
+            <div class="field">
+              <label for="nm-pin">PIN Pengaturan TV</label>
+              <input type="text" id="nm-pin" value="123456" />
+            </div>
+            <div class="field">
+              <label for="nm-tv-user">Username Akun TV (Opsional)</label>
+              <input type="text" id="nm-tv-user" placeholder="Contoh: tv_madinah" />
+            </div>
+            <div class="field">
+              <label for="nm-tv-pass">Password Akun TV (Opsional)</label>
+              <input type="password" id="nm-tv-pass" placeholder="Min 6 karakter" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">🕌 Daftarkan Masjid Baru</button>
+          </div>
+        </form>
+
+        <!-- Direktori Masjid Terdaftar -->
+        <div class="card">
+          <h2>Daftar Masjid Terdaftar di Server</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama Masjid</th>
+                  <th>Organisasi</th>
+                  <th>Kota</th>
+                  <th>Zona Waktu</th>
+                  <th>Koordinat</th>
+                  <th>Jumlah Akun</th>
+                </tr>
+              </thead>
+              <tbody id="mosques-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Edit Manual Jadwal Tanggal Tertentu -->
+  <div id="sched-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>Edit Manual Jadwal Shalat — <span id="sm-date-label"></span></h3>
+      <form id="sched-edit-form">
+        <input type="hidden" id="sm-date" />
+        <div class="form-grid-4">
+          <div class="field"><label>Imsak</label><input type="time" id="sm-imsak" required /></div>
+          <div class="field"><label>Subuh</label><input type="time" id="sm-subuh" required /></div>
+          <div class="field"><label>Terbit</label><input type="time" id="sm-terbit" required /></div>
+          <div class="field"><label>Dhuha</label><input type="time" id="sm-dhuha" required /></div>
+          <div class="field"><label>Dzuhur</label><input type="time" id="sm-dzuhur" required /></div>
+          <div class="field"><label>Ashar</label><input type="time" id="sm-ashar" required /></div>
+          <div class="field"><label>Maghrib</label><input type="time" id="sm-maghrib" required /></div>
+          <div class="field"><label>Isya</label><input type="time" id="sm-isya" required /></div>
+        </div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button type="button" id="btn-sm-cancel" class="btn btn-secondary">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Override Manual</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <audio id="admin-audio-preview"></audio>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

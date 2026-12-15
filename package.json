@@ -1,0 +1,44 @@
+{
+  "name": "jadwal-shalat-tv-masjid",
+  "version": "1.0.0",
+  "description": "Aplikasi Web Jadwal Shalat Digital untuk TV Masjid Multi-Masjid (Node.js + MySQL) - Masjid Kordofa Dompet Dhuafa",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node scripts/init-db.js",
+    "db:seed": "node scripts/seed.js",
+    "assets:generate": "node scripts/generate-sample-assets.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "jadwal-shalat",
+    "masjid",
+    "digital-signage",
+    "tv-masjid",
+    "dompet-dhuafa",
+    "kordofa",
+    "nodejs",
+    "mysql"
+  ],
+  "author": "Masjid Kordofa - Dompet Dhuafa",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "adhan": "^4.4.3",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.5",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "luxon": "^3.5.0",
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.12.0"
+  }
+}
