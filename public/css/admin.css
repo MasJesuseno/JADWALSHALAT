@@ -598,10 +598,43 @@ body {
 .modal-card {
   width: 100%;
   max-width: 680px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #fff;
   border-radius: 14px;
   padding: 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.modal-card.modal-card-lg {
+  max-width: 960px;
+}
+
+.modal-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-header-row h3 {
+  margin: 0;
+}
+
+.table-input {
+  width: 100%;
+  min-width: 110px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.table-input:focus {
+  outline: none;
+  border-color: var(--emerald-600);
 }
 
 .modal-card h3 {

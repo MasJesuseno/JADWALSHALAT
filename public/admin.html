@@ -684,6 +684,8 @@
                   <th>Zona Waktu</th>
                   <th>Koordinat</th>
                   <th>Jumlah Akun</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="mosques-tbody"></tbody>
@@ -696,6 +698,129 @@
         Presented with ❤️ by the Digital Development Division
       </footer>
     </main>
+  </div>
+
+  <!-- Modal Edit Data Masjid & Akun User -->
+  <div id="mosque-edit-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header-row">
+        <h3>Edit Masjid &amp; Akun Login — <span id="em-header-name"></span></h3>
+        <button type="button" id="btn-em-close" class="btn btn-secondary btn-sm">✕ Tutup</button>
+      </div>
+
+      <form id="mosque-edit-form">
+        <input type="hidden" id="em-id" />
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="em-name">Nama Masjid *</label>
+            <input type="text" id="em-name" required />
+          </div>
+          <div class="field">
+            <label for="em-code">Kode Masjid *</label>
+            <input type="text" id="em-code" required />
+          </div>
+          <div class="field">
+            <label for="em-org">Organisasi / Yayasan</label>
+            <input type="text" id="em-org" />
+          </div>
+          <div class="field">
+            <label for="em-city">Kota / Kabupaten *</label>
+            <input type="text" id="em-city" required />
+          </div>
+          <div class="field">
+            <label for="em-address">Alamat</label>
+            <input type="text" id="em-address" />
+          </div>
+          <div class="field">
+            <label for="em-tz">Zona Waktu *</label>
+            <select id="em-tz">
+              <option value="Asia/Jakarta">WIB - Asia/Jakarta</option>
+              <option value="Asia/Pontianak">WIB - Asia/Pontianak</option>
+              <option value="Asia/Makassar">WITA - Asia/Makassar</option>
+              <option value="Asia/Jayapura">WIT - Asia/Jayapura</option>
+              <option value="Asia/Singapore">SGT - Asia/Singapore</option>
+              <option value="Asia/Kuala_Lumpur">MYT - Asia/Kuala_Lumpur</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="em-lat">Latitude *</label>
+            <input type="number" step="0.0000001" id="em-lat" required />
+          </div>
+          <div class="field">
+            <label for="em-lng">Longitude *</label>
+            <input type="number" step="0.0000001" id="em-lng" required />
+          </div>
+          <div class="field">
+            <label for="em-method">Metode Perhitungan</label>
+            <select id="em-method">
+              <option value="KEMENAG">Kemenag RI / MABIMS</option>
+              <option value="Singapore">MUIS Singapura</option>
+              <option value="MuslimWorldLeague">Muslim World League</option>
+              <option value="UmmAlQura">Umm Al-Qura Makkah</option>
+              <option value="Egyptian">Egyptian</option>
+              <option value="Karachi">Karachi</option>
+              <option value="NorthAmerica">ISNA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="em-pin">Ubah PIN Pengaturan TV (Opsional)</label>
+            <input type="password" id="em-pin" placeholder="Kosongkan jika tetap (min 4 digit)" />
+          </div>
+          <div class="field checkbox-field">
+            <label><input type="checkbox" id="em-active" checked /> Masjid Aktif</label>
+          </div>
+          <div class="field align-end">
+            <button type="submit" class="btn btn-primary">💾 Simpan Data Masjid</button>
+          </div>
+        </div>
+      </form>
+
+      <hr class="divider" />
+
+      <h4 style="margin:0 0 10px; color:var(--emerald-900);">Akun Login &amp; Ubah Password Masjid Ini</h4>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Nama</th>
+              <th>Role</th>
+              <th>Password Baru (Opsional)</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="em-users-tbody"></tbody>
+        </table>
+      </div>
+
+      <form id="em-add-user-form" class="sub-form" style="margin-top:14px;">
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="emu-username">Username Baru *</label>
+            <input type="text" id="emu-username" placeholder="Contoh: admin_cabang" required />
+          </div>
+          <div class="field">
+            <label for="emu-fullname">Nama Lengkap</label>
+            <input type="text" id="emu-fullname" placeholder="Admin / Operator TV" />
+          </div>
+          <div class="field">
+            <label for="emu-password">Password (min 6) *</label>
+            <input type="password" id="emu-password" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="emu-role">Role</label>
+            <select id="emu-role">
+              <option value="admin">Admin Masjid</option>
+              <option value="tv_display">TV Display</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:10px;">
+          <button type="submit" class="btn btn-primary btn-sm">+ Tambah Akun ke Masjid Ini</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Modal Edit Manual Jadwal Tanggal Tertentu -->

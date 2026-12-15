@@ -1171,9 +1171,11 @@
         .join('');
 
       const mosques = mosquesData.mosques || [];
+      const currentUser = JSM.getUser();
       document.getElementById('mosques-tbody').innerHTML = mosques
-        .map(
-          (m) => `
+        .map((m) => {
+          const canEdit = currentUser?.role === 'super_admin' || Number(currentUser?.mosque_id) === Number(m.id);
+          return `
           <tr>
             <td>#${m.id}</td>
             <td><strong>${JSM.escapeHtml(m.name)}</strong><br/><small style="color:#64748b">${JSM.escapeHtml(m.code)}</small></td>
@@ -1182,8 +1184,12 @@
             <td>${JSM.escapeHtml(m.timezone)}</td>
             <td>${m.latitude}, ${m.longitude}</td>
             <td><span class="badge badge-green">${m.users_count} akun</span></td>
-          </tr>`
-        )
+            <td><span class="badge ${m.is_active ? 'badge-green' : 'badge-red'}">${m.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
+            <td>
+              ${canEdit ? `<button type="button" class="btn btn-secondary btn-sm" data-mosque-edit="${m.id}">✏ Edit</button>` : '<span class="badge">Masjid Lain</span>'}
+            </td>
+          </tr>`;
+        })
         .join('');
     } catch (err) {
       JSM.showToast(err.message, 'error');
@@ -1277,6 +1283,204 @@
       document.getElementById('nm-org').value = 'Dompet Dhuafa';
       document.getElementById('nm-admin-user').value = 'admin';
       document.getElementById('nm-pin').value = '123456';
+      loadUsersAndMosques();
+    } catch (err) {
+      JSM.showToast(err.message, 'error');
+    }
+  });
+
+  // ==================== MODAL EDIT MASJID & AKUN USER ====================
+  const mosqueEditModal = document.getElementById('mosque-edit-modal');
+  let editingMosqueId = null;
+
+  function renderModalMosqueUsers(users) {
+    const tbody = document.getElementById('em-users-tbody');
+    if (!users || !users.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Belum ada akun pengguna di masjid ini.</td></tr>';
+      return;
+    }
+
+    const currentUser = JSM.getUser();
+    const isSuper = currentUser?.role === 'super_admin';
+
+    tbody.innerHTML = users
+      .map(
+        (u) => `
+        <tr data-emu-row="${u.id}">
+          <td><input type="text" class="table-input" data-emu-field="username" value="${JSM.escapeHtml(u.username)}" /></td>
+          <td><input type="text" class="table-input" data-emu-field="full_name" value="${JSM.escapeHtml(u.full_name || '')}" /></td>
+          <td>
+            <select class="table-input" data-emu-field="role">
+              <option value="tv_display" ${u.role === 'tv_display' ? 'selected' : ''}>tv_display</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+              ${isSuper || u.role === 'super_admin' ? `<option value="super_admin" ${u.role === 'super_admin' ? 'selected' : ''}>super_admin</option>` : ''}
+            </select>
+          </td>
+          <td><input type="password" class="table-input" data-emu-field="password" placeholder="Password baru (min 6)" autocomplete="new-password" /></td>
+          <td>
+            <label class="checkbox-inline" style="font-size:12px;">
+              <input type="checkbox" data-emu-field="is_active" ${u.is_active ? 'checked' : ''} /> Aktif
+            </label>
+          </td>
+          <td>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-emu-save="${u.id}">Simpan</button>
+              <button type="button" class="btn btn-danger btn-sm" data-emu-del="${u.id}">Hapus</button>
+            </div>
+          </td>
+        </tr>`
+      )
+      .join('');
+  }
+
+  async function openMosqueEditModal(mosqueId) {
+    try {
+      const data = await JSM.apiFetch(`/api/mosque/${mosqueId}`);
+      const m = data.mosque;
+      editingMosqueId = m.id;
+
+      document.getElementById('em-id').value = m.id;
+      document.getElementById('em-header-name').textContent = m.name;
+      document.getElementById('em-name').value = m.name || '';
+      document.getElementById('em-code').value = m.code || '';
+      document.getElementById('em-org').value = m.organization || '';
+      document.getElementById('em-city').value = m.city || '';
+      document.getElementById('em-address').value = m.address || '';
+      document.getElementById('em-lat').value = m.latitude;
+      document.getElementById('em-lng').value = m.longitude;
+
+      const tzSel = document.getElementById('em-tz');
+      if (!Array.from(tzSel.options).some((o) => o.value === m.timezone)) {
+        tzSel.innerHTML += `<option value="${JSM.escapeHtml(m.timezone)}">${JSM.escapeHtml(m.timezone)}</option>`;
+      }
+      tzSel.value = m.timezone || 'Asia/Jakarta';
+
+      const methodSel = document.getElementById('em-method');
+      if (!Array.from(methodSel.options).some((o) => o.value === m.calculation_method)) {
+        methodSel.innerHTML += `<option value="${JSM.escapeHtml(m.calculation_method)}">${JSM.escapeHtml(m.calculation_method)}</option>`;
+      }
+      methodSel.value = m.calculation_method || 'KEMENAG';
+
+      document.getElementById('em-pin').value = '';
+      document.getElementById('em-active').checked = Boolean(m.is_active);
+
+      renderModalMosqueUsers(data.users || []);
+      mosqueEditModal.hidden = false;
+    } catch (err) {
+      JSM.showToast(err.message, 'error');
+    }
+  }
+
+  document.getElementById('mosques-tbody').addEventListener('click', (e) => {
+    const editId = e.target.dataset?.mosqueEdit;
+    if (editId) openMosqueEditModal(editId);
+  });
+
+  document.getElementById('btn-em-close').addEventListener('click', () => {
+    mosqueEditModal.hidden = true;
+    editingMosqueId = null;
+  });
+
+  document.getElementById('mosque-edit-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('em-id').value;
+    if (!id) return;
+
+    try {
+      const res = await JSM.apiFetch(`/api/mosque/${id}`, {
+        method: 'PUT',
+        body: {
+          name: document.getElementById('em-name').value.trim(),
+          code: document.getElementById('em-code').value.trim(),
+          organization: document.getElementById('em-org').value.trim(),
+          city: document.getElementById('em-city').value.trim(),
+          address: document.getElementById('em-address').value.trim(),
+          latitude: Number(document.getElementById('em-lat').value),
+          longitude: Number(document.getElementById('em-lng').value),
+          timezone: document.getElementById('em-tz').value,
+          calculation_method: document.getElementById('em-method').value,
+          is_active: document.getElementById('em-active').checked ? 1 : 0,
+          new_admin_pin: document.getElementById('em-pin').value.trim() || undefined
+        }
+      });
+      document.getElementById('em-pin').value = '';
+      document.getElementById('em-header-name').textContent = res.mosque?.name || document.getElementById('em-name').value;
+      JSM.showToast(res.message, 'success');
+      loadUsersAndMosques();
+      // Jika yang diedit adalah masjid yang sedang aktif login, segarkan form profil juga
+      const currentUser = JSM.getUser();
+      if (Number(currentUser?.mosque_id) === Number(id)) {
+        loadSettings();
+      }
+    } catch (err) {
+      JSM.showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('em-users-tbody').addEventListener('click', async (e) => {
+    const saveUid = e.target.dataset?.emuSave;
+    const delUid = e.target.dataset?.emuDel;
+    if (!editingMosqueId) return;
+
+    if (saveUid) {
+      const row = e.target.closest('tr[data-emu-row]');
+      if (!row) return;
+      const username = row.querySelector('[data-emu-field="username"]').value.trim();
+      const full_name = row.querySelector('[data-emu-field="full_name"]').value.trim();
+      const role = row.querySelector('[data-emu-field="role"]').value;
+      const passwordInput = row.querySelector('[data-emu-field="password"]');
+      const password = passwordInput.value;
+      const is_active = row.querySelector('[data-emu-field="is_active"]').checked ? 1 : 0;
+
+      try {
+        const res = await JSM.apiFetch(`/api/mosque/${editingMosqueId}/users/${saveUid}`, {
+          method: 'PUT',
+          body: {
+            username,
+            full_name,
+            role,
+            is_active,
+            password: password || undefined
+          }
+        });
+        passwordInput.value = '';
+        JSM.showToast(res.message, 'success');
+        loadUsersAndMosques();
+      } catch (err) {
+        JSM.showToast(err.message, 'error');
+      }
+    }
+
+    if (delUid && confirm('Hapus akun pengguna ini dari masjid tersebut?')) {
+      try {
+        const res = await JSM.apiFetch(`/api/mosque/${editingMosqueId}/users/${delUid}`, {
+          method: 'DELETE'
+        });
+        JSM.showToast(res.message, 'success');
+        openMosqueEditModal(editingMosqueId);
+        loadUsersAndMosques();
+      } catch (err) {
+        JSM.showToast(err.message, 'error');
+      }
+    }
+  });
+
+  document.getElementById('em-add-user-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!editingMosqueId) return;
+    try {
+      const res = await JSM.apiFetch(`/api/mosque/${editingMosqueId}/users`, {
+        method: 'POST',
+        body: {
+          username: document.getElementById('emu-username').value.trim(),
+          full_name: document.getElementById('emu-fullname').value.trim(),
+          password: document.getElementById('emu-password').value,
+          role: document.getElementById('emu-role').value
+        }
+      });
+      JSM.showToast(res.message, 'success');
+      e.target.reset();
+      openMosqueEditModal(editingMosqueId);
       loadUsersAndMosques();
     } catch (err) {
       JSM.showToast(err.message, 'error');

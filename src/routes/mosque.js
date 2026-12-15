@@ -393,4 +393,267 @@ router.delete('/photo', authenticate, requireAdmin, async (req, res, next) => {
   }
 });
 
+function canManageTargetMosque(reqUser, targetMosqueId) {
+  return reqUser.role === 'super_admin' || Number(reqUser.mosqueId) === Number(targetMosqueId);
+}
+
+/**
+ * GET /api/mosque/:id
+ * Detail masjid tertentu beserta daftar akun penggunanya (untuk modal Edit Masjid)
+ */
+router.get('/:id', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (!targetId) return res.status(400).json({ message: 'ID masjid tidak valid.' });
+    if (!canManageTargetMosque(req.user, targetId)) {
+      return res.status(403).json({
+        message: 'Hanya Super Admin yang dapat mengelola data masjid lain.'
+      });
+    }
+
+    const [rows] = await pool.query(
+      `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
+              calculation_method, madhab, hijri_offset, slide_interval_seconds, adzan_duration_seconds,
+              is_active, created_at, updated_at
+       FROM mosques
+       WHERE id = ?
+       LIMIT 1`,
+      [targetId]
+    );
+    if (!rows.length) {
+      return res.status(404).json({ message: 'Masjid tidak ditemukan.' });
+    }
+
+    const [users] = await pool.query(
+      `SELECT id, mosque_id, username, full_name, role, is_active, last_login_at, created_at
+       FROM users
+       WHERE mosque_id = ?
+       ORDER BY id ASC`,
+      [targetId]
+    );
+
+    res.json({
+      mosque: rows[0],
+      users
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * PUT /api/mosque/:id
+ * Ubah data masjid tertentu (nama, kode, organisasi, kota, alamat, koordinat, timezone, metode, status, PIN)
+ */
+router.put('/:id', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (!targetId) return res.status(400).json({ message: 'ID masjid tidak valid.' });
+    if (!canManageTargetMosque(req.user, targetId)) {
+      return res.status(403).json({
+        message: 'Hanya Super Admin yang dapat mengubah data masjid lain.'
+      });
+    }
+
+    const [existing] = await pool.query('SELECT * FROM mosques WHERE id = ? LIMIT 1', [targetId]);
+    if (!existing.length) {
+      return res.status(404).json({ message: 'Masjid tidak ditemukan.' });
+    }
+
+    const cur = existing[0];
+    const name = req.body.name !== undefined ? String(req.body.name).trim() : cur.name;
+    const code =
+      req.body.code !== undefined
+        ? String(req.body.code)
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 60)
+        : cur.code;
+    const organization = req.body.organization !== undefined ? String(req.body.organization).trim() : cur.organization;
+    const address = req.body.address !== undefined ? String(req.body.address).trim() : cur.address;
+    const city = req.body.city !== undefined ? String(req.body.city).trim() : cur.city;
+    const latNum = req.body.latitude !== undefined ? Number(req.body.latitude) : Number(cur.latitude);
+    const lngNum = req.body.longitude !== undefined ? Number(req.body.longitude) : Number(cur.longitude);
+    const timezone = req.body.timezone !== undefined ? String(req.body.timezone).trim() : cur.timezone;
+    const calculationMethod =
+      req.body.calculation_method !== undefined ? String(req.body.calculation_method).trim() : cur.calculation_method;
+    const isActive =
+      req.body.is_active !== undefined ? (req.body.is_active ? 1 : 0) : cur.is_active;
+
+    if (!name || !code || !city) {
+      return res.status(400).json({ message: 'Nama masjid, kode, dan kota wajib diisi.' });
+    }
+    if (Number.isNaN(latNum) || latNum < -90 || latNum > 90 || Number.isNaN(lngNum) || lngNum < -180 || lngNum > 180) {
+      return res.status(400).json({ message: 'Koordinat latitude/longitude tidak valid.' });
+    }
+
+    const params = [name, code, organization, address, city, latNum, lngNum, timezone, calculationMethod, isActive];
+    let pinClause = '';
+    if (req.body.new_admin_pin && String(req.body.new_admin_pin).trim().length >= 4) {
+      pinClause = ', admin_pin_hash = ?';
+      params.push(await bcrypt.hash(String(req.body.new_admin_pin).trim(), 10));
+    }
+    params.push(targetId);
+
+    await pool.query(
+      `UPDATE mosques
+       SET name = ?, code = ?, organization = ?, address = ?, city = ?,
+           latitude = ?, longitude = ?, timezone = ?, calculation_method = ?, is_active = ?
+           ${pinClause}
+       WHERE id = ?`,
+      params
+    );
+
+    const [[updatedMosque]] = await pool.query('SELECT * FROM mosques WHERE id = ? LIMIT 1', [targetId]);
+    await syncPrayerSchedulesToDb(updatedMosque, null, 30, false);
+    delete updatedMosque.admin_pin_hash;
+
+    res.json({
+      message: `Data masjid "${name}" berhasil diperbarui.`,
+      mosque: updatedMosque
+    });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'Kode masjid sudah digunakan oleh masjid lain.' });
+    }
+    next(err);
+  }
+});
+
+/**
+ * POST /api/mosque/:id/users
+ * Tambah akun user baru untuk masjid tertentu
+ */
+router.post('/:id/users', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (!canManageTargetMosque(req.user, targetId)) {
+      return res.status(403).json({ message: 'Hanya Super Admin yang dapat menambah akun masjid lain.' });
+    }
+
+    const username = String(req.body.username || '').trim();
+    const fullName = String(req.body.full_name || '').trim();
+    const password = String(req.body.password || '');
+    let role = String(req.body.role || 'tv_display').trim();
+    if (!['tv_display', 'admin', 'super_admin'].includes(role)) role = 'tv_display';
+    if (role === 'super_admin' && req.user.role !== 'super_admin') role = 'admin';
+
+    if (!username || username.length < 3 || password.length < 6) {
+      return res.status(400).json({ message: 'Username minimal 3 karakter dan password minimal 6 karakter.' });
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+    const [result] = await pool.query(
+      `INSERT INTO users (mosque_id, username, full_name, password_hash, role, is_active)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [targetId, username, fullName, hash, role]
+    );
+
+    res.status(201).json({
+      message: `Akun "${username}" berhasil ditambahkan.`,
+      user: {
+        id: result.insertId,
+        mosque_id: targetId,
+        username,
+        full_name: fullName,
+        role,
+        is_active: 1
+      }
+    });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'Username sudah terdaftar di masjid ini.' });
+    }
+    next(err);
+  }
+});
+
+/**
+ * PUT /api/mosque/:id/users/:userId
+ * Ubah username, nama, role, status, dan/atau password akun milik masjid tertentu
+ */
+router.put('/:id/users/:userId', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const targetId = Number(req.params.id);
+    const userId = Number(req.params.userId);
+    if (!canManageTargetMosque(req.user, targetId)) {
+      return res.status(403).json({ message: 'Hanya Super Admin yang dapat mengubah akun masjid lain.' });
+    }
+
+    const [existing] = await pool.query(
+      'SELECT * FROM users WHERE id = ? AND mosque_id = ? LIMIT 1',
+      [userId, targetId]
+    );
+    if (!existing.length) {
+      return res.status(404).json({ message: 'Akun pengguna tidak ditemukan di masjid ini.' });
+    }
+
+    const cur = existing[0];
+    const username = req.body.username !== undefined ? String(req.body.username).trim() : cur.username;
+    const fullName = req.body.full_name !== undefined ? String(req.body.full_name).trim() : cur.full_name;
+    let role = req.body.role !== undefined ? String(req.body.role).trim() : cur.role;
+    if (!['tv_display', 'admin', 'super_admin'].includes(role)) role = cur.role;
+    if (role === 'super_admin' && req.user.role !== 'super_admin') role = cur.role;
+    const isActive =
+      req.body.is_active !== undefined ? (req.body.is_active ? 1 : 0) : cur.is_active;
+
+    if (!username || username.length < 3) {
+      return res.status(400).json({ message: 'Username minimal 3 karakter.' });
+    }
+
+    const params = [username, fullName, role, isActive];
+    let pwClause = '';
+    if (req.body.password !== undefined && String(req.body.password) !== '') {
+      if (String(req.body.password).length < 6) {
+        return res.status(400).json({ message: 'Password baru minimal 6 karakter.' });
+      }
+      pwClause = ', password_hash = ?';
+      params.push(await bcrypt.hash(String(req.body.password), 10));
+    }
+    params.push(userId, targetId);
+
+    await pool.query(
+      `UPDATE users SET username = ?, full_name = ?, role = ?, is_active = ? ${pwClause}
+       WHERE id = ? AND mosque_id = ?`,
+      params
+    );
+
+    res.json({ message: `Akun "${username}" berhasil diperbarui.` });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ message: 'Username sudah dipakai akun lain di masjid ini.' });
+    }
+    next(err);
+  }
+});
+
+/**
+ * DELETE /api/mosque/:id/users/:userId
+ */
+router.delete('/:id/users/:userId', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const targetId = Number(req.params.id);
+    const userId = Number(req.params.userId);
+    if (!canManageTargetMosque(req.user, targetId)) {
+      return res.status(403).json({ message: 'Hanya Super Admin yang dapat menghapus akun masjid lain.' });
+    }
+    if (userId === req.user.userId) {
+      return res.status(400).json({ message: 'Tidak dapat menghapus akun yang sedang login.' });
+    }
+
+    const [result] = await pool.query(
+      'DELETE FROM users WHERE id = ? AND mosque_id = ?',
+      [userId, targetId]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Akun pengguna tidak ditemukan.' });
+    }
+    res.json({ message: 'Akun pengguna berhasil dihapus.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
