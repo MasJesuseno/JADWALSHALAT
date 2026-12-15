@@ -125,6 +125,10 @@ test('Smoke test HTTP Express: halaman Login, TV, Admin, aset sampel & proteksi 
     assert.equal(tvRes.status, 200);
     assert.match(tvRes.body, /Aktifkan Audio Adzan/);
 
+    const pubRes = await request('/public');
+    assert.equal(pubRes.status, 200);
+    assert.match(pubRes.body, /public-mosque-select/);
+
     const adminRes = await request('/admin');
     assert.equal(adminRes.status, 200);
     assert.match(adminRes.body, /Panel Pengaturan/);

@@ -231,6 +231,26 @@ body {
   cursor: not-allowed;
 }
 
+.btn-public-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 11px 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(167, 243, 208, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--emerald-200);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.btn-public-link:hover {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: var(--gold-400);
+  color: #ffffff;
+}
+
 .login-footer {
   margin-top: 22px;
   padding-top: 16px;

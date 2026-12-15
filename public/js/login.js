@@ -19,9 +19,11 @@
     const selected = mosquesList.find((m) => String(m.id) === String(mosqueSelect.value));
     const photoEl = document.getElementById('login-mosque-photo');
     const svgEl = document.getElementById('login-default-svg');
+    const publicLink = document.getElementById('btn-public-link');
 
     if (selected) {
       mosqueMeta.textContent = `Lokasi: ${selected.city} • Zona Waktu: ${selected.timezone}`;
+      if (publicLink) publicLink.href = `/public?mosque=${encodeURIComponent(selected.id)}`;
       if (selected.photo_path) {
         photoEl.src = selected.photo_path;
         photoEl.hidden = false;

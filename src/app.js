@@ -100,6 +100,12 @@ app.get('/login', (_req, res) => {
 app.get('/tv', (_req, res) => {
   res.sendFile(path.join(publicDir, 'tv.html'));
 });
+app.get('/public', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'public.html'));
+});
+app.get('/jadwal', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'public.html'));
+});
 app.get('/admin', (_req, res) => {
   res.sendFile(path.join(publicDir, 'admin.html'));
 });

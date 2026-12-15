@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal Shalat Digital — Layar Publik Multi-Masjid</title>
+  <link rel="stylesheet" href="/css/common.css" />
+  <link rel="stylesheet" href="/css/tv.css" />
+</head>
+<body>
+  <div id="tv-root" class="tv-shell" data-mode="public">
+    <!-- ==================== HEADER BAR ==================== -->
+    <header class="tv-header">
+      <div class="mosque-identity">
+        <div class="mosque-crest" aria-hidden="true">
+          <img id="mosque-photo-img" class="mosque-photo-img" alt="Foto Masjid" hidden />
+          <svg id="mosque-default-svg" viewBox="0 0 64 64" width="46" height="46" fill="none">
+            <path d="M32 6C32 6 18 18 18 31H46C46 18 32 6 32 6Z" fill="#facc15"/>
+            <rect x="12" y="31" width="40" height="24" rx="3" fill="#10b981"/>
+            <path d="M32 37C28 37 26 41 26 55H38C38 41 36 37 32 37Z" fill="#052e2b"/>
+            <rect x="6" y="18" width="5" height="37" rx="1.5" fill="#fde047"/>
+            <rect x="53" y="18" width="5" height="37" rx="1.5" fill="#fde047"/>
+          </svg>
+        </div>
+        <div class="mosque-titles">
+          <div class="mosque-name-row">
+            <h1 id="mosque-name">Memuat Data Masjid...</h1>
+            <span id="mosque-org-badge" class="org-badge" hidden></span>
+          </div>
+          <p id="mosque-location" class="mosque-location">—</p>
+        </div>
+      </div>
+
+      <!-- Pilihan Masjid Publik (Tanpa Login) -->
+      <div class="public-mosque-picker">
+        <label for="public-mosque-select" class="picker-label">PILIH MASJID</label>
+        <select id="public-mosque-select" class="picker-select" aria-label="Pilih Masjid">
+          <option value="">Memuat daftar masjid...</option>
+        </select>
+      </div>
+
+      <div class="clock-date-cluster">
+        <div class="dates-stack">
+          <div id="date-gregorian" class="date-gregorian">—</div>
+          <div id="date-hijri" class="date-hijri">—</div>
+        </div>
+        <div class="digital-clock-box">
+          <span id="clock-hm" class="clock-hm">--:--</span>
+          <span id="clock-sec" class="clock-sec">--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN STAGE ==================== -->
+    <main class="tv-main">
+      <!-- Area Galeri Foto Slide -->
+      <section class="gallery-panel" aria-label="Galeri Foto Masjid">
+        <div id="slide-stage" class="slide-stage">
+          <div class="slide-empty">Memuat galeri foto masjid...</div>
+        </div>
+        <div id="slide-caption-bar" class="slide-caption-bar" hidden>
+          <div class="slide-caption-text">
+            <h2 id="slide-title"></h2>
+            <p id="slide-caption"></p>
+          </div>
+          <div id="slide-dots" class="slide-dots"></div>
+        </div>
+      </section>
+
+      <!-- Panel Kanan: Countdown, Status Tarhim/Murotal & Kontrol Publik -->
+      <aside class="side-panel">
+        <div class="countdown-card">
+          <div class="countdown-label">MENUJU WAKTU SHALAT</div>
+          <div id="next-prayer-name" class="next-prayer-name">—</div>
+          <div id="next-prayer-time" class="next-prayer-time">Pukul --:--</div>
+          <div id="countdown-timer" class="countdown-timer">--:--:--</div>
+          <div id="current-prayer-pill" class="current-prayer-pill">Waktu saat ini: —</div>
+        </div>
+
+        <!-- Status Tarhim & Murotal -->
+        <div class="murotal-card">
+          <div class="murotal-card-header">
+            <span class="murotal-label">AUDIO, TARHIM &amp; MUROTAL</span>
+            <span id="audio-status-badge" class="audio-badge locked">Audio Belum Aktif</span>
+          </div>
+
+          <div id="murotal-now-playing" class="murotal-now-playing" hidden>
+            <div class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="murotal-np-info">
+              <strong id="murotal-np-title">Memutar Audio...</strong>
+              <small>Sedang diputar di layar TV</small>
+            </div>
+            <button id="btn-stop-murotal" class="btn-mini-stop" title="Hentikan Audio">■</button>
+          </div>
+
+          <div id="murotal-next-info" class="murotal-next-info">
+            Memuat jadwal tarhim &amp; murotal...
+          </div>
+
+          <button id="btn-enable-audio" class="btn-enable-audio">
+            🔊 Aktifkan Audio Adzan, Tarhim &amp; Murotal
+          </button>
+        </div>
+
+        <!-- Toolbar Kontrol Publik -->
+        <div class="tv-controls tv-controls-public">
+          <button id="btn-fullscreen" class="tv-ctrl-btn" title="Mode Layar Penuh">⛶ Fullscreen</button>
+          <a href="/login" class="tv-ctrl-btn tv-ctrl-link" title="Login Admin / Pengaturan">🔐 Login Admin</a>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ==================== PRAYER TIMES BAR ==================== -->
+    <section class="prayer-bar" aria-label="Jadwal Waktu Shalat Hari Ini">
+      <div class="prayer-card" data-prayer="imsak">
+        <span class="p-name">IMSAK</span>
+        <span class="p-time" id="time-imsak">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="subuh">
+        <span class="p-name">SUBUH</span>
+        <span class="p-time" id="time-subuh">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="terbit">
+        <span class="p-name">TERBIT</span>
+        <span class="p-time" id="time-terbit">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="dhuha">
+        <span class="p-name">DHUHA</span>
+        <span class="p-time" id="time-dhuha">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="dzuhur">
+        <span class="p-name">DZUHUR</span>
+        <span class="p-time" id="time-dzuhur">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="ashar">
+        <span class="p-name">ASHAR</span>
+        <span class="p-time" id="time-ashar">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="maghrib">
+        <span class="p-name">MAGHRIB</span>
+        <span class="p-time" id="time-maghrib">--:--</span>
+      </div>
+      <div class="prayer-card" data-prayer="isya">
+        <span class="p-name">ISYA</span>
+        <span class="p-time" id="time-isya">--:--</span>
+      </div>
+    </section>
+
+    <!-- ==================== RUNNING TEXT BAR ==================== -->
+    <footer class="ticker-bar" aria-label="Pengumuman Masjid">
+      <div class="ticker-tag">INFO MASJID</div>
+      <div class="ticker-viewport">
+        <div id="ticker-track" class="ticker-track">
+          Selamat datang di Jadwal Shalat Digital TV Masjid.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== OVERLAY ADZAN & IQOMAH ==================== -->
+  <div id="prayer-overlay" class="prayer-overlay" hidden>
+    <div class="overlay-inner">
+      <div id="overlay-arabic" class="overlay-arabic">اللهُ أَكْبَرُ اللهُ أَكْبَرُ</div>
+      <div id="overlay-badge" class="overlay-badge">MEMASUKI WAKTU ADZAN</div>
+      <h2 id="overlay-title" class="overlay-title">DZUHUR</h2>
+      <div id="overlay-timer" class="overlay-timer" hidden>10:00</div>
+      <p id="overlay-subtitle" class="overlay-subtitle">
+        Mari segerakan menuju masjid dan menjawab kumandang adzan
+      </p>
+      <div id="overlay-clock" class="overlay-clock">--:--:--</div>
+      <div class="overlay-actions">
+        <button id="btn-overlay-skip" class="btn-overlay-skip">Lewati Layar Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="adzan-player" preload="auto"></audio>
+  <audio id="murotal-player" preload="auto"></audio>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/tv.js"></script>
+</body>
+</html>

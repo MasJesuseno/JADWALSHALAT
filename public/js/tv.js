@@ -1,9 +1,26 @@
 (function () {
-  // Pastikan sudah login
-  if (!JSM.getToken()) {
+  const tvRootEl = document.getElementById('tv-root');
+  const IS_PUBLIC_MODE = tvRootEl?.dataset?.mode === 'public';
+  const PUBLIC_MOSQUE_STORAGE_KEY = 'jsm_public_mosque_id';
+
+  // Pastikan sudah login jika bukan mode publik
+  if (!IS_PUBLIC_MODE && !JSM.getToken()) {
     window.location.href = '/login';
     return;
   }
+
+  function getInitialPublicMosqueRef() {
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get('mosque') ||
+      params.get('mosque_id') ||
+      params.get('code') ||
+      localStorage.getItem(PUBLIC_MOSQUE_STORAGE_KEY) ||
+      ''
+    );
+  }
+
+  let selectedPublicMosqueRef = IS_PUBLIC_MODE ? getInitialPublicMosqueRef() : '';
 
   const PRAYER_KEYS = ['imsak', 'subuh', 'terbit', 'dhuha', 'dzuhur', 'ashar', 'maghrib', 'isya'];
   const FARDHU_KEYS = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
@@ -80,11 +97,14 @@
   const elOverlayClock = document.getElementById('overlay-clock');
   const btnOverlaySkip = document.getElementById('btn-overlay-skip');
 
-  // PIN Modal DOM
+  // PIN Modal DOM (khusus mode TV terautentikasi)
   const elPinModal = document.getElementById('pin-modal');
   const elPinForm = document.getElementById('pin-form');
   const elPinInput = document.getElementById('pin-input');
   const elPinError = document.getElementById('pin-error');
+
+  // Public Mosque Selector DOM (khusus mode publik)
+  const elPublicMosqueSelect = document.getElementById('public-mosque-select');
 
   let webAudioCtx = null;
 
@@ -586,11 +606,34 @@
 
     renderSlides(data.slides || [], m.slide_interval_seconds);
     renderRunningTexts(data.runningTexts || []);
+
+    // Sinkronkan dropdown pilihan masjid di mode publik
+    if (IS_PUBLIC_MODE && elPublicMosqueSelect && Array.isArray(data.mosques)) {
+      const prevSig = elPublicMosqueSelect.dataset.sig || '';
+      const nextSig = JSON.stringify(data.mosques.map((x) => [x.id, x.name, x.organization, x.city]));
+      if (prevSig !== nextSig) {
+        elPublicMosqueSelect.dataset.sig = nextSig;
+        elPublicMosqueSelect.innerHTML = data.mosques
+          .map((item) => {
+            const label = item.organization ? `${item.name} — ${item.organization}` : item.name;
+            return `<option value="${item.id}">${JSM.escapeHtml(label)} (${JSM.escapeHtml(item.city)})</option>`;
+          })
+          .join('');
+      }
+      elPublicMosqueSelect.value = String(m.id);
+      selectedPublicMosqueRef = String(m.id);
+      localStorage.setItem(PUBLIC_MOSQUE_STORAGE_KEY, String(m.id));
+    }
   }
 
   async function fetchBootstrap() {
     try {
-      const data = await JSM.apiFetch('/api/tv/bootstrap');
+      const url = IS_PUBLIC_MODE
+        ? selectedPublicMosqueRef
+          ? `/api/tv/public/${encodeURIComponent(selectedPublicMosqueRef)}`
+          : '/api/tv/public'
+        : '/api/tv/bootstrap';
+      const data = await JSM.apiFetch(url, { skipAuthRedirect: IS_PUBLIC_MODE });
       applyBootstrap(data);
     } catch (err) {
       console.error('Gagal sinkronisasi data TV:', err);
@@ -706,7 +749,7 @@
   }
 
   // ==================== KONTROL TV & PIN PENGATURAN ====================
-  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+  document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
@@ -714,13 +757,41 @@
     }
   });
 
-  document.getElementById('btn-logout').addEventListener('click', () => {
+  if (IS_PUBLIC_MODE && elPublicMosqueSelect) {
+    elPublicMosqueSelect.addEventListener('change', async () => {
+      const newId = elPublicMosqueSelect.value;
+      if (!newId) return;
+      selectedPublicMosqueRef = newId;
+      localStorage.setItem(PUBLIC_MOSQUE_STORAGE_KEY, newId);
+      try {
+        const nextUrl = `${window.location.pathname}?mosque=${encodeURIComponent(newId)}`;
+        window.history.replaceState(null, '', nextUrl);
+      } catch {
+        // Abaikan jika browser TV tidak mendukung history API
+      }
+      stopMurotalPlayback();
+      closeOverlay();
+      state.slidesSignature = '';
+      state.tickerSignature = '';
+      state.triggeredAdzanKeys.clear();
+      state.triggeredMurotalKeys.clear();
+      state.triggeredPreAdzanKeys.clear();
+      await fetchBootstrap();
+      tickEverySecond();
+    });
+  }
+
+  document.getElementById('btn-logout')?.addEventListener('click', () => {
     if (confirm('Keluar dari tampilan TV masjid ini untuk mengganti masjid atau akun?')) {
       JSM.logout();
     }
   });
 
   function openSettingsGuard() {
+    if (IS_PUBLIC_MODE) {
+      window.location.href = '/login';
+      return;
+    }
     const user = JSM.getUser();
     if (user && (user.role === 'admin' || user.role === 'super_admin')) {
       window.location.href = '/admin';
@@ -732,13 +803,13 @@
     setTimeout(() => elPinInput.focus(), 50);
   }
 
-  document.getElementById('btn-open-settings').addEventListener('click', openSettingsGuard);
+  document.getElementById('btn-open-settings')?.addEventListener('click', openSettingsGuard);
 
-  document.getElementById('btn-pin-cancel').addEventListener('click', () => {
-    elPinModal.hidden = true;
+  document.getElementById('btn-pin-cancel')?.addEventListener('click', () => {
+    if (elPinModal) elPinModal.hidden = true;
   });
 
-  elPinForm.addEventListener('submit', async (e) => {
+  elPinForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     elPinError.hidden = true;
     try {
