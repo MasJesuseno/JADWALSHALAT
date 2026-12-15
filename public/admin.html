@@ -232,11 +232,16 @@
       <!-- ==================== TAB 2: GALERI FOTO SLIDE ==================== -->
       <section id="tab-slides" class="tab-panel">
         <form id="slide-upload-form" class="card">
-          <h2>Unggah Foto Slide Baru</h2>
-          <p class="card-sub">Disarankan resolusi landscape 16:9 (1920x1080 atau 1600x900), format JPG/PNG/WebP/SVG.</p>
-          <div class="form-grid-3">
+          <h2 id="slide-form-title">Unggah Foto Slide Baru</h2>
+          <p id="slide-form-sub" class="card-sub">Disarankan resolusi landscape 16:9 (1920x1080 atau 1600x900), format JPG/PNG/WebP/SVG.</p>
+          <input type="hidden" id="slide-edit-id" value="" />
+          <div class="form-grid-4">
             <div class="field">
-              <label for="slide-file">File Foto *</label>
+              <label for="slide-mosque-id">Masjid *</label>
+              <select id="slide-mosque-id" required></select>
+            </div>
+            <div class="field">
+              <label for="slide-file" id="slide-file-label">File Foto *</label>
               <input type="file" id="slide-file" accept="image/*" required />
             </div>
             <div class="field">
@@ -249,14 +254,19 @@
             </div>
           </div>
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary">⬆ Unggah Foto Slide</button>
+            <button type="button" id="btn-slide-cancel" class="btn btn-secondary" hidden>Batal Edit</button>
+            <button type="submit" id="btn-slide-submit" class="btn btn-primary">⬆ Unggah Foto Slide</button>
           </div>
         </form>
 
         <div class="card">
           <div class="card-header">
-            <h2>Daftar Foto Slide Masjid Aktif</h2>
-            <span id="slides-count" class="badge">0 foto</span>
+            <h2>Daftar Foto Slide</h2>
+            <div class="inline-actions">
+              <label for="slides-filter-mosque" style="font-size:13px;font-weight:700;color:var(--slate-700);">Filter Masjid:</label>
+              <select id="slides-filter-mosque" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;"></select>
+              <span id="slides-count" class="badge">0 foto</span>
+            </div>
           </div>
           <div id="slides-grid" class="slides-grid"></div>
         </div>
@@ -271,7 +281,11 @@
             <label for="running-content">Isi Pengumuman Berjalan *</label>
             <textarea id="running-content" rows="3" placeholder="Tulis pengumuman masjid yang akan berjalan di bagian bawah layar TV..." required></textarea>
           </div>
-          <div class="form-grid-3" style="margin-top:12px;">
+          <div class="form-grid-4" style="margin-top:12px;">
+            <div class="field">
+              <label for="running-mosque-id">Masjid *</label>
+              <select id="running-mosque-id" required></select>
+            </div>
             <div class="field">
               <label for="running-order">Urutan Tampil</label>
               <input type="number" id="running-order" value="1" min="0" />
@@ -287,12 +301,19 @@
         </form>
 
         <div class="card">
-          <h2>Daftar Running Text</h2>
+          <div class="card-header">
+            <h2>Daftar Running Text</h2>
+            <div class="inline-actions">
+              <label for="running-filter-mosque" style="font-size:13px;font-weight:700;color:var(--slate-700);">Filter Masjid:</label>
+              <select id="running-filter-mosque" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;"></select>
+            </div>
+          </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th style="width:70px">Urutan</th>
+                  <th style="width:190px">Masjid</th>
                   <th>Isi Pengumuman</th>
                   <th style="width:110px">Status</th>
                   <th style="width:190px">Aksi</th>

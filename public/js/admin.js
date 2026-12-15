@@ -381,15 +381,73 @@
   });
 
   // ==================== TAB 2: GALERI FOTO SLIDE ====================
+  function populateMosqueSelects(mosques, formSelectId, filterSelectId) {
+    const list = Array.isArray(mosques) ? mosques : [];
+    const formSel = document.getElementById(formSelectId);
+    const filterSel = document.getElementById(filterSelectId);
+    const currentUser = JSM.getUser();
+
+    if (formSel) {
+      const prev = formSel.value;
+      formSel.innerHTML = list
+        .map((m) => `<option value="${m.id}">${JSM.escapeHtml(m.name)}</option>`)
+        .join('');
+      if (prev && list.some((m) => String(m.id) === String(prev))) {
+        formSel.value = prev;
+      } else if (currentUser?.mosque_id && list.some((m) => String(m.id) === String(currentUser.mosque_id))) {
+        formSel.value = String(currentUser.mosque_id);
+      }
+      formSel.disabled = list.length <= 1;
+    }
+
+    if (filterSel) {
+      const prevFilter = filterSel.value;
+      const options = [];
+      if (list.length > 1) {
+        options.push('<option value="all">Semua Masjid</option>');
+      }
+      for (const m of list) {
+        options.push(`<option value="${m.id}">${JSM.escapeHtml(m.name)}</option>`);
+      }
+      filterSel.innerHTML = options.join('');
+      if (prevFilter && Array.from(filterSel.options).some((o) => o.value === prevFilter)) {
+        filterSel.value = prevFilter;
+      }
+    }
+  }
+
+  function resetSlideForm() {
+    document.getElementById('slide-edit-id').value = '';
+    document.getElementById('slide-form-title').textContent = 'Unggah Foto Slide Baru';
+    document.getElementById('slide-form-sub').textContent = 'Disarankan resolusi landscape 16:9 (1920x1080 atau 1600x900), format JPG/PNG/WebP/SVG.';
+    document.getElementById('slide-file-label').textContent = 'File Foto *';
+    const fileInput = document.getElementById('slide-file');
+    fileInput.required = true;
+    fileInput.value = '';
+    document.getElementById('slide-title').value = '';
+    document.getElementById('slide-caption').value = '';
+    document.getElementById('btn-slide-cancel').hidden = true;
+    document.getElementById('btn-slide-submit').textContent = '⬆ Unggah Foto Slide';
+  }
+
+  document.getElementById('btn-slide-cancel').addEventListener('click', resetSlideForm);
+
+  document.getElementById('slides-filter-mosque').addEventListener('change', () => {
+    loadSlides();
+  });
+
   async function loadSlides() {
     try {
-      const data = await JSM.apiFetch('/api/slides');
+      const filterVal = document.getElementById('slides-filter-mosque')?.value || '';
+      const qs = filterVal ? `?mosque_id=${encodeURIComponent(filterVal)}` : '';
+      const data = await JSM.apiFetch(`/api/slides${qs}`);
       cachedSlides = data.slides || [];
+      populateMosqueSelects(data.mosques || [], 'slide-mosque-id', 'slides-filter-mosque');
       document.getElementById('slides-count').textContent = `${cachedSlides.length} foto`;
 
       const grid = document.getElementById('slides-grid');
       if (!cachedSlides.length) {
-        grid.innerHTML = '<p class="card-sub">Belum ada foto slide untuk masjid ini.</p>';
+        grid.innerHTML = '<p class="card-sub">Belum ada foto slide untuk masjid yang dipilih.</p>';
         return;
       }
 
@@ -400,17 +458,19 @@
             <img class="slide-thumb" src="${JSM.escapeHtml(s.image_path)}" alt="${JSM.escapeHtml(s.title)}" />
             <div class="slide-body">
               <div class="inline-actions" style="justify-content:space-between;">
-                <strong>${JSM.escapeHtml(s.title || '(Tanpa Judul)')}</strong>
+                <span class="badge badge-blue">🕌 ${JSM.escapeHtml(s.mosque_name || 'Masjid #' + s.mosque_id)}</span>
                 <span class="badge ${s.is_active ? 'badge-green' : 'badge-red'}">${s.is_active ? 'Aktif' : 'Nonaktif'}</span>
               </div>
+              <strong>${JSM.escapeHtml(s.title || '(Tanpa Judul)')}</strong>
               <p>${JSM.escapeHtml(s.caption || '—')}</p>
-              <small style="color:#64748b">Urutan #${idx + 1}</small>
+              <small style="color:#64748b">Urutan #${s.sort_order}</small>
             </div>
             <div class="slide-card-actions">
               <div class="inline-actions">
                 <button class="btn btn-secondary btn-sm" data-slide-move="${idx}:-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
                 <button class="btn btn-secondary btn-sm" data-slide-move="${idx}:1" ${idx === cachedSlides.length - 1 ? 'disabled' : ''}>↓</button>
-                <button class="btn btn-secondary btn-sm" data-slide-toggle="${s.id}">${s.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                <button class="btn btn-secondary btn-sm" data-slide-edit="${s.id}">Edit</button>
+                <button class="btn btn-secondary btn-sm" data-slide-toggle="${s.id}">${s.is_active ? 'Off' : 'On'}</button>
               </div>
               <button class="btn btn-danger btn-sm" data-slide-del="${s.id}">Hapus</button>
             </div>
@@ -424,18 +484,27 @@
 
   document.getElementById('slide-upload-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const editId = document.getElementById('slide-edit-id').value;
     const fileInput = document.getElementById('slide-file');
-    if (!fileInput.files.length) return;
+    if (!editId && !fileInput.files.length) {
+      JSM.showToast('Pilih file foto slide terlebih dahulu.', 'error');
+      return;
+    }
 
     const fd = new FormData();
-    fd.append('image', fileInput.files[0]);
+    if (fileInput.files.length) {
+      fd.append('image', fileInput.files[0]);
+    }
+    fd.append('mosque_id', document.getElementById('slide-mosque-id').value);
     fd.append('title', document.getElementById('slide-title').value.trim());
     fd.append('caption', document.getElementById('slide-caption').value.trim());
 
     try {
-      const res = await JSM.apiFetch('/api/slides', { method: 'POST', body: fd });
+      const res = editId
+        ? await JSM.apiFetch(`/api/slides/${editId}`, { method: 'PUT', body: fd })
+        : await JSM.apiFetch('/api/slides', { method: 'POST', body: fd });
       JSM.showToast(res.message, 'success');
-      e.target.reset();
+      resetSlideForm();
       loadSlides();
     } catch (err) {
       JSM.showToast(err.message, 'error');
@@ -444,6 +513,7 @@
 
   document.getElementById('slides-grid').addEventListener('click', async (e) => {
     const moveVal = e.target.dataset?.slideMove;
+    const editId = e.target.dataset?.slideEdit;
     const toggleId = e.target.dataset?.slideToggle;
     const delId = e.target.dataset?.slideDel;
 
@@ -461,6 +531,24 @@
       } catch (err) {
         JSM.showToast(err.message, 'error');
       }
+    }
+
+    if (editId) {
+      const s = cachedSlides.find((x) => String(x.id) === String(editId));
+      if (!s) return;
+      document.getElementById('slide-edit-id').value = s.id;
+      document.getElementById('slide-form-title').textContent = `Edit Foto Slide #${s.id}`;
+      document.getElementById('slide-form-sub').textContent = 'Ubah masjid tujuan, judul, keterangan, atau pilih gambar baru jika ingin mengganti foto.';
+      document.getElementById('slide-file-label').textContent = 'Ganti File Foto (Opsional)';
+      const fileInput = document.getElementById('slide-file');
+      fileInput.required = false;
+      fileInput.value = '';
+      document.getElementById('slide-mosque-id').value = String(s.mosque_id);
+      document.getElementById('slide-title').value = s.title || '';
+      document.getElementById('slide-caption').value = s.caption || '';
+      document.getElementById('btn-slide-cancel').hidden = false;
+      document.getElementById('btn-slide-submit').textContent = '💾 Simpan Perubahan Slide';
+      document.getElementById('slide-title').focus();
     }
 
     if (toggleId) {
@@ -481,6 +569,9 @@
       try {
         const res = await JSM.apiFetch(`/api/slides/${delId}`, { method: 'DELETE' });
         JSM.showToast(res.message, 'success');
+        if (document.getElementById('slide-edit-id').value === String(delId)) {
+          resetSlideForm();
+        }
         loadSlides();
       } catch (err) {
         JSM.showToast(err.message, 'error');
@@ -489,14 +580,21 @@
   });
 
   // ==================== TAB 3: RUNNING TEXT ====================
+  document.getElementById('running-filter-mosque').addEventListener('change', () => {
+    loadRunningTexts();
+  });
+
   async function loadRunningTexts() {
     try {
-      const data = await JSM.apiFetch('/api/running-texts');
+      const filterVal = document.getElementById('running-filter-mosque')?.value || '';
+      const qs = filterVal ? `?mosque_id=${encodeURIComponent(filterVal)}` : '';
+      const data = await JSM.apiFetch(`/api/running-texts${qs}`);
       cachedRunning = data.runningTexts || [];
+      populateMosqueSelects(data.mosques || [], 'running-mosque-id', 'running-filter-mosque');
       const tbody = document.getElementById('running-tbody');
 
       if (!cachedRunning.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">Belum ada running text.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Belum ada running text untuk masjid yang dipilih.</td></tr>';
         return;
       }
 
@@ -505,6 +603,7 @@
           (r) => `
           <tr>
             <td><strong>#${r.sort_order}</strong></td>
+            <td><span class="badge badge-blue">🕌 ${JSM.escapeHtml(r.mosque_name || 'Masjid #' + r.mosque_id)}</span></td>
             <td>${JSM.escapeHtml(r.content)}</td>
             <td><span class="badge ${r.is_active ? 'badge-green' : 'badge-red'}">${r.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
             <td>
@@ -537,6 +636,7 @@
     e.preventDefault();
     const editId = document.getElementById('running-edit-id').value;
     const payload = {
+      mosque_id: Number(document.getElementById('running-mosque-id').value),
       content: document.getElementById('running-content').value.trim(),
       sort_order: Number(document.getElementById('running-order').value),
       is_active: document.getElementById('running-active').checked ? 1 : 0
@@ -564,6 +664,7 @@
       if (!r) return;
       document.getElementById('running-edit-id').value = r.id;
       document.getElementById('running-form-title').textContent = `Edit Running Text #${r.id}`;
+      document.getElementById('running-mosque-id').value = String(r.mosque_id);
       document.getElementById('running-content').value = r.content;
       document.getElementById('running-order').value = r.sort_order;
       document.getElementById('running-active').checked = Boolean(r.is_active);
