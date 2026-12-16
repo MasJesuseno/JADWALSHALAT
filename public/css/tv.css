@@ -33,31 +33,37 @@ html, body {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
-/* Public Mosque Picker in Header */
+/* Public Mosque Picker di atas kartu Menuju Waktu Shalat */
 .public-mosque-picker {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 210px;
-  max-width: 310px;
-  flex-shrink: 1;
+  align-items: center;
+  gap: 0.8vw;
+  width: 100%;
+  padding: 1.1vh 1.1vw;
+  border-radius: 14px;
+  background: rgba(5, 42, 39, 0.88);
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
 }
 
 .picker-label {
-  font-size: clamp(9px, 0.7vw, 12px);
+  font-size: clamp(10px, 0.8vw, 14px);
   font-weight: 800;
-  letter-spacing: 1.4px;
+  letter-spacing: 1.2px;
   color: var(--gold-300);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .picker-select {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 0.7vh 0.85vw;
   border-radius: 10px;
   border: 1px solid rgba(250, 204, 21, 0.45);
   background: rgba(2, 23, 21, 0.88);
   color: #ffffff;
-  font-size: clamp(12px, 0.95vw, 17px);
+  font-size: clamp(13px, 1vw, 18px);
   font-weight: 700;
   cursor: pointer;
   outline: none;

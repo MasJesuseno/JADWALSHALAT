@@ -32,14 +32,6 @@
         </div>
       </div>
 
-      <!-- Pilihan Masjid Publik (Tanpa Login) -->
-      <div class="public-mosque-picker">
-        <label for="public-mosque-select" class="picker-label">PILIH MASJID</label>
-        <select id="public-mosque-select" class="picker-select" aria-label="Pilih Masjid">
-          <option value="">Memuat daftar masjid...</option>
-        </select>
-      </div>
-
       <div class="clock-date-cluster">
         <div class="dates-stack">
           <div id="date-gregorian" class="date-gregorian">—</div>
@@ -68,8 +60,15 @@
         </div>
       </section>
 
-      <!-- Panel Kanan: Countdown, Status Tarhim/Murotal & Kontrol Publik -->
+      <!-- Panel Kanan: Pilihan Masjid, Countdown, Status Tarhim/Murotal & Kontrol Publik -->
       <aside class="side-panel">
+        <div class="public-mosque-picker">
+          <label for="public-mosque-select" class="picker-label">PILIH MASJID</label>
+          <select id="public-mosque-select" class="picker-select" aria-label="Pilih Masjid">
+            <option value="">Memuat daftar masjid...</option>
+          </select>
+        </div>
+
         <div class="countdown-card">
           <div class="countdown-label">MENUJU WAKTU SHALAT</div>
           <div id="next-prayer-name" class="next-prayer-name">—</div>
