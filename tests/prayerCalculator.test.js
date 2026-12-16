@@ -16,8 +16,8 @@ function toMinutes(hms) {
   return h * 60 + m;
 }
 
-test('Perhitungan jadwal shalat Masjid Kordofa - Dompet Dhuafa (WIB, KEMENAG)', () => {
-  const kordofa = {
+test('Perhitungan jadwal shalat Masjid Cordofa - Dompet Dhuafa (WIB, KEMENAG)', () => {
+  const cordofa = {
     latitude: -6.2789,
     longitude: 106.8294,
     timezone: 'Asia/Jakarta',
@@ -26,7 +26,7 @@ test('Perhitungan jadwal shalat Masjid Kordofa - Dompet Dhuafa (WIB, KEMENAG)', 
     ihtiyath_json: { imsak: 0, subuh: 2, terbit: -2, dhuha: 2, dzuhur: 2, ashar: 2, maghrib: 2, isya: 2 }
   };
 
-  const sched = calculatePrayerTimesForDate(kordofa, '2026-12-15');
+  const sched = calculatePrayerTimesForDate(cordofa, '2026-12-15');
   assert.equal(sched.schedule_date, '2026-12-15');
 
   const keys = ['imsak', 'subuh', 'terbit', 'dhuha', 'dzuhur', 'ashar', 'maghrib', 'isya'];
@@ -46,11 +46,11 @@ test('Perhitungan jadwal shalat Masjid Kordofa - Dompet Dhuafa (WIB, KEMENAG)', 
   assert.equal(toMinutes(sched.subuh) - toMinutes(sched.imsak), 10);
 
   // Verifikasi koreksi ihtiyath bekerja tepat (+5 menit di maghrib)
-  const kordofaPlus5 = {
-    ...kordofa,
-    ihtiyath_json: { ...kordofa.ihtiyath_json, maghrib: 7 }
+  const cordofaPlus5 = {
+    ...cordofa,
+    ihtiyath_json: { ...cordofa.ihtiyath_json, maghrib: 7 }
   };
-  const schedPlus5 = calculatePrayerTimesForDate(kordofaPlus5, '2026-12-15');
+  const schedPlus5 = calculatePrayerTimesForDate(cordofaPlus5, '2026-12-15');
   assert.equal(toMinutes(schedPlus5.maghrib) - toMinutes(sched.maghrib), 5);
 });
 

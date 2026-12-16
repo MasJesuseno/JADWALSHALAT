@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Skema Database MySQL: Jadwal Shalat Digital TV Masjid (Multi-Masjid)
--- Pengganti Jasma - Masjid Kordofa - Dompet Dhuafa
+-- Pengganti Jasma - Masjid Cordofa - Dompet Dhuafa
 -- Kompatibel dengan MySQL 8.0+ / MySQL 5.7+ / MariaDB 10.4+
 -- ==============================================================================
 
@@ -12,7 +12,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mosques` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `code` VARCHAR(64) NOT NULL COMMENT 'Kode unik masjid, misal: kordofa-dd',
+  `code` VARCHAR(64) NOT NULL COMMENT 'Kode unik masjid, misal: cordofa-dd',
   `name` VARCHAR(150) NOT NULL COMMENT 'Nama masjid',
   `organization` VARCHAR(150) NOT NULL DEFAULT '' COMMENT 'Lembaga/yayasan, misal: Dompet Dhuafa',
   `photo_path` VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL path foto/logo profil masjid',

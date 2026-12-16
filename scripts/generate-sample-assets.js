@@ -134,7 +134,7 @@ const slides = [
   </g>
   <rect x="95" y="125" width="230" height="46" rx="23" fill="#eab308" fill-opacity="0.18" stroke="#facc15" stroke-opacity="0.5"/>
   <text x="210" y="155" text-anchor="middle" fill="#fde047" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">DOMPET DHUAFA</text>
-  <text x="95" y="290" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800">Masjid Kordofa</text>
+  <text x="95" y="290" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800">Masjid Cordofa</text>
   <text x="95" y="365" fill="#a7f3d0" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="600">Pusat Ibadah, Dakwah &amp; Pemberdayaan Umat</text>
   <line x1="95" y1="420" x2="540" y2="420" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
   <text x="95" y="500" fill="#ecfdf5" font-family="Georgia, serif" font-size="34" font-style="italic">"Sesungguhnya shalat itu adalah kewajiban yang</text>
@@ -165,7 +165,7 @@ const slides = [
   <text x="95" y="465" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="32">Bantu sesama melalui program Pendidikan, Kesehatan,</text>
   <text x="95" y="515" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="32">Ekonomi Produktif, Dakwah &amp; Tanggap Bencana.</text>
   <rect x="95" y="595" width="760" height="110" rx="18" fill="#ffffff" fill-opacity="0.08" stroke="#facc15" stroke-opacity="0.35"/>
-  <text x="135" y="645" fill="#fde047" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">INFO LAYANAN DONASI MASJID KORDOFA</text>
+  <text x="135" y="645" fill="#fde047" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">INFO LAYANAN DONASI MASJID CORDOFA</text>
   <text x="135" y="685" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600">dompetdhuafa.org  •  Unggah foto kegiatan asli di Panel Admin</text>
 </svg>`
   },
@@ -203,7 +203,7 @@ const slides = [
     <rect x="930" y="0" width="430" height="175" rx="18" fill="#ffffff" fill-opacity="0.07" stroke="#38bdf8" stroke-opacity="0.35"/>
     <text x="962" y="55" fill="#7dd3fc" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">3. Kajian Ba'da Dzuhur</text>
     <text x="962" y="102" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="23">Ikuti kajian rutin setiap Senin s/d</text>
-    <text x="962" y="138" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="23">Kamis di Masjid Kordofa.</text>
+    <text x="962" y="138" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="23">Kamis di Masjid Cordofa.</text>
   </g>
 </svg>`
   }

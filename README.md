@@ -1,6 +1,6 @@
 # Jadwal Shalat Digital TV Masjid (Multi-Masjid)
 
-Aplikasi web **Jadwal Shalat Digital untuk Layar TV Masjid** berbasis **Node.js (Express)** dan **MySQL**, dirancang sebagai pengganti aplikasi lama (*Jasma*) untuk **Masjid Kordofa - Dompet Dhuafa** sekaligus mendukung arsitektur **multi-masjid** di berbagai kota dan zona waktu (`WIB`, `WITA`, `WIT`).
+Aplikasi web **Jadwal Shalat Digital untuk Layar TV Masjid** berbasis **Node.js (Express)** dan **MySQL**, dirancang sebagai pengganti aplikasi lama (*Jasma*) untuk **Masjid Cordofa - Dompet Dhuafa** sekaligus mendukung arsitektur **multi-masjid** di berbagai kota dan zona waktu (`WIB`, `WITA`, `WIT`).
 
 ---
 
@@ -10,7 +10,7 @@ Aplikasi web **Jadwal Shalat Digital untuk Layar TV Masjid** berbasis **Node.js 
    - Setiap masjid memiliki konfigurasi lokasi/koordinat, zona waktu, metode perhitungan, koreksi *ihtiyath*, durasi iqomah, foto slide, *running text*, file suara adzan, jadwal murotal, dan akun login yang sepenuhnya terpisah.
    - Dropdown pilihan masjid pada halaman **Login** diambil langsung dari MySQL.
 2. **Tampilan TV Masjid Full-Screen (1920x1080 Landscape)**
-   - Identitas masjid (*Masjid Kordofa - Dompet Dhuafa*), jam digital *real-time* beserta detik, tanggal Masehi & Hijriyah (dengan koreksi offset hari).
+   - Identitas masjid (*Masjid Cordofa - Dompet Dhuafa*), jam digital *real-time* beserta detik, tanggal Masehi & Hijriyah (dengan koreksi offset hari).
    - *Countdown* menuju waktu shalat berikutnya, sorotan kartu waktu shalat aktif/berikutnya (`Imsak`, `Subuh`, `Terbit`, `Dhuha`, `Dzuhur`, `Ashar`, `Maghrib`, `Isya`).
    - **Overlay Adzan** otomatis (memutar suara Adzan Subuh / Adzan Reguler sesuai waktu) dilanjutkan **Overlay Hitung Mundur Iqomah** dan pengingat merapatkan shaf.
    - **Galeri Foto Slide** otomatis dengan transisi halus setiap `slide_interval_seconds` detik.
@@ -31,7 +31,7 @@ Aplikasi web **Jadwal Shalat Digital untuk Layar TV Masjid** berbasis **Node.js 
 jadwal-shalat-tv-masjid/
 ├── database/
 │   ├── schema.sql                  # Skema tabel MySQL relasional multi-masjid
-│   └── seed.sql                    # Data awal Masjid Kordofa - Dompet Dhuafa & contoh WITA
+│   └── seed.sql                    # Data awal Masjid Cordofa - Dompet Dhuafa & contoh WITA
 ├── deploy/
 │   └── nginx-staging.conf          # Contoh konfigurasi Nginx reverse proxy staging
 ├── public/
@@ -72,8 +72,8 @@ Setelah meng-import `database/seed.sql`, akun berikut langsung tersedia untuk pe
 
 | Masjid | Zona Waktu | Username | Password | Role | PIN Panel TV |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Masjid Kordofa - Dompet Dhuafa** | `Asia/Jakarta` (WIB) | `admin` | `KordofaAdmin2026!` | `super_admin` | `123456` |
-| **Masjid Kordofa - Dompet Dhuafa** | `Asia/Jakarta` (WIB) | `tv_kordofa` | `KordofaTV2026!` | `tv_display` | `123456` |
+| **Masjid Cordofa - Dompet Dhuafa** | `Asia/Jakarta` (WIB) | `admin` | `KordofaAdmin2026!` | `super_admin` | `123456` |
+| **Masjid Cordofa - Dompet Dhuafa** | `Asia/Jakarta` (WIB) | `tv_cordofa` | `KordofaTV2026!` | `tv_display` | `123456` |
 | **Masjid Al-Ikhlas Makassar - Dompet Dhuafa Sulsel** | `Asia/Makassar` (WITA) | `admin` | `MakassarAdmin2026!` | `admin` | `123456` |
 | **Masjid Al-Ikhlas Makassar - Dompet Dhuafa Sulsel** | `Asia/Makassar` (WITA) | `tv_makassar` | `MakassarTV2026!` | `tv_display` | `123456` |
 
@@ -140,7 +140,7 @@ SQL
 # 2. Import skema tabel
 mysql -u jadwal_shalat_user -p jadwal_shalat_masjid < database/schema.sql
 
-# 3. Import data awal (Masjid Kordofa - Dompet Dhuafa + contoh multi-masjid)
+# 3. Import data awal (Masjid Cordofa - Dompet Dhuafa + contoh multi-masjid)
 mysql -u jadwal_shalat_user -p jadwal_shalat_masjid < database/seed.sql
 ```
 
@@ -191,7 +191,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### Langkah 7 — Pengoperasian pada Smart TV / Mini PC Masjid
 1. Buka browser (Chrome / Chromium Kiosk Mode) di perangkat TV masjid ke `http://<domain-staging>/login`.
-2. Pilih **Masjid Kordofa — Dompet Dhuafa**, login menggunakan akun `tv_kordofa`, lalu pilih **Mode TV (Full-Screen)**.
+2. Pilih **Masjid Cordofa — Dompet Dhuafa**, login menggunakan akun `tv_cordofa`, lalu pilih **Mode TV (Full-Screen)**.
 3. Klik tombol **"🔊 Aktifkan Audio Adzan & Murotal"** satu kali agar browser mengizinkan pemutaran audio otomatis.
 4. Klik **"⛶ Fullscreen"** (atau jalankan Chromium dengan flag `--kiosk --autoplay-policy=no-user-gesture-required` pada Mini PC/STB agar otomatis penuh dan audio langsung aktif saat TV menyala).
 

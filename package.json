@@ -1,7 +1,7 @@
 {
   "name": "jadwal-shalat-tv-masjid",
   "version": "1.0.0",
-  "description": "Aplikasi Web Jadwal Shalat Digital untuk TV Masjid Multi-Masjid (Node.js + MySQL) - Masjid Kordofa Dompet Dhuafa",
+  "description": "Aplikasi Web Jadwal Shalat Digital untuk TV Masjid Multi-Masjid (Node.js + MySQL) - Masjid Cordofa Dompet Dhuafa",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -17,11 +17,11 @@
     "digital-signage",
     "tv-masjid",
     "dompet-dhuafa",
-    "kordofa",
+    "cordofa",
     "nodejs",
     "mysql"
   ],
-  "author": "Masjid Kordofa - Dompet Dhuafa",
+  "author": "Masjid Cordofa - Dompet Dhuafa",
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"

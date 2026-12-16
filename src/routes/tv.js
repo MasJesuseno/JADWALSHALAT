@@ -142,7 +142,7 @@ router.get('/bootstrap', authenticate, async (req, res, next) => {
 /**
  * Handler bersama untuk endpoint publik tanpa login:
  * - GET /api/tv/public
- * - GET /api/tv/public?mosque_id=1 atau ?code=kordofa-dd
+ * - GET /api/tv/public?mosque_id=1 atau ?code=cordofa-dd
  * - GET /api/tv/public/:mosqueRef (id numerik atau kode masjid)
  */
 async function handlePublicBootstrap(req, res, next) {
@@ -168,7 +168,7 @@ async function handlePublicBootstrap(req, res, next) {
         null;
     }
 
-    // Jika parameter tidak ada atau tidak ditemukan, fallback ke masjid pertama (Masjid Kordofa)
+    // Jika parameter tidak ada atau tidak ditemukan, fallback ke masjid pertama (Masjid Cordofa)
     const targetMosque = selected || mosques[0];
     const payload = await buildTvBootstrapPayload(targetMosque.id);
     if (!payload) {

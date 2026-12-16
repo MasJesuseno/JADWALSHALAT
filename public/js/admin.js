@@ -11,7 +11,7 @@
   ];
 
   const CITY_PRESETS = {
-    kordofa: { city: 'Jakarta Selatan', lat: -6.2789, lng: 106.8294, tz: 'Asia/Jakarta' },
+    cordofa: { city: 'Jakarta Selatan', lat: -6.2789, lng: 106.8294, tz: 'Asia/Jakarta' },
     makassar: { city: 'Makassar', lat: -5.147665, lng: 119.432732, tz: 'Asia/Makassar' },
     jayapura: { city: 'Jayapura', lat: -2.5916025, lng: 140.6689995, tz: 'Asia/Jayapura' },
     surabaya: { city: 'Surabaya', lat: -7.2574719, lng: 112.7520883, tz: 'Asia/Jakarta' }

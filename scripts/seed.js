@@ -34,7 +34,7 @@ async function main() {
       'utf8'
     );
     await conn.query(seedSql);
-    console.log('Seed data Masjid Kordofa - Dompet Dhuafa & contoh multi-masjid berhasil di-import.');
+    console.log('Seed data Masjid Cordofa - Dompet Dhuafa & contoh multi-masjid berhasil di-import.');
   } finally {
     await conn.end();
   }
