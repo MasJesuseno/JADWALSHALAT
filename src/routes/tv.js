@@ -19,6 +19,7 @@ async function buildTvBootstrapPayload(mosqueId) {
     `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
             calculation_method, madhab, hijri_offset, ihtiyath_json, iqomah_durations_json,
             adzan_duration_seconds, slide_interval_seconds,
+            bank_name, bank_account_number, bank_account_name,
             active_adzan_audio_id, active_adzan_subuh_audio_id
      FROM mosques
      WHERE id = ? AND is_active = 1

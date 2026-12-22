@@ -23,6 +23,7 @@ router.get('/settings', authenticate, requireAdmin, async (req, res, next) => {
       `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
               calculation_method, madhab, hijri_offset, ihtiyath_json, iqomah_durations_json,
               adzan_duration_seconds, slide_interval_seconds,
+              bank_name, bank_account_number, bank_account_name,
               active_adzan_audio_id, active_adzan_subuh_audio_id, created_at, updated_at
        FROM mosques
        WHERE id = ?
@@ -72,6 +73,9 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
       iqomah_durations_json,
       adzan_duration_seconds = 180,
       slide_interval_seconds = 10,
+      bank_name = '',
+      bank_account_number = '',
+      bank_account_name = '',
       new_admin_pin
     } = req.body;
 
@@ -125,7 +129,10 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
       JSON.stringify(cleanIhtiyath),
       JSON.stringify(cleanIqomah),
       safeAdzanDuration,
-      safeSlideInterval
+      safeSlideInterval,
+      String(bank_name || '').trim(),
+      String(bank_account_number || '').trim(),
+      String(bank_account_name || '').trim()
     ];
 
     let pinClause = '';
@@ -143,7 +150,8 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
            latitude = ?, longitude = ?, timezone = ?,
            calculation_method = ?, madhab = ?, hijri_offset = ?,
            ihtiyath_json = ?, iqomah_durations_json = ?,
-           adzan_duration_seconds = ?, slide_interval_seconds = ?
+           adzan_duration_seconds = ?, slide_interval_seconds = ?,
+           bank_name = ?, bank_account_number = ?, bank_account_name = ?
            ${pinClause}
        WHERE id = ?`,
       params

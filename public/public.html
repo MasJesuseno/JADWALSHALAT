@@ -46,6 +46,7 @@
 
     <!-- ==================== MAIN STAGE ==================== -->
     <main class="tv-main">
+      <div class="main-left">
       <!-- Area Galeri Foto Slide -->
       <section class="gallery-panel" aria-label="Galeri Foto Masjid">
         <div id="slide-stage" class="slide-stage">
@@ -59,6 +60,43 @@
           <div id="slide-dots" class="slide-dots"></div>
         </div>
       </section>
+
+      <!-- ==================== PRAYER TIMES BAR (selebar banner) ==================== -->
+      <section class="prayer-bar" aria-label="Jadwal Waktu Shalat Hari Ini">
+        <div class="prayer-card" data-prayer="imsak">
+          <span class="p-name">IMSAK</span>
+          <span class="p-time" id="time-imsak">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="subuh">
+          <span class="p-name">SUBUH</span>
+          <span class="p-time" id="time-subuh">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="terbit">
+          <span class="p-name">TERBIT</span>
+          <span class="p-time" id="time-terbit">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="dhuha">
+          <span class="p-name">DHUHA</span>
+          <span class="p-time" id="time-dhuha">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="dzuhur">
+          <span class="p-name">DZUHUR</span>
+          <span class="p-time" id="time-dzuhur">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="ashar">
+          <span class="p-name">ASHAR</span>
+          <span class="p-time" id="time-ashar">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="maghrib">
+          <span class="p-name">MAGHRIB</span>
+          <span class="p-time" id="time-maghrib">--:--</span>
+        </div>
+        <div class="prayer-card" data-prayer="isya">
+          <span class="p-name">ISYA</span>
+          <span class="p-time" id="time-isya">--:--</span>
+        </div>
+      </section>
+      </div>
 
       <!-- Panel Kanan: Pilihan Masjid, Countdown, Status Tarhim/Murotal & Kontrol Publik -->
       <aside class="side-panel">
@@ -104,6 +142,16 @@
           </button>
         </div>
 
+        <!-- Informasi Rekening Masjid -->
+        <div id="rekening-card" class="rekening-card" hidden>
+          <div class="rekening-header">
+            <span class="rekening-label">REKENING MASJID</span>
+            <span id="rekening-bank" class="rekening-bank"></span>
+          </div>
+          <div id="rekening-number" class="rekening-number">—</div>
+          <div class="rekening-name">a.n. <span id="rekening-account-name">—</span></div>
+        </div>
+
         <!-- Toolbar Kontrol Publik -->
         <div class="tv-controls tv-controls-public">
           <button id="btn-fullscreen" class="tv-ctrl-btn" title="Mode Layar Penuh">⛶ Fullscreen</button>
@@ -111,42 +159,6 @@
         </div>
       </aside>
     </main>
-
-    <!-- ==================== PRAYER TIMES BAR ==================== -->
-    <section class="prayer-bar" aria-label="Jadwal Waktu Shalat Hari Ini">
-      <div class="prayer-card" data-prayer="imsak">
-        <span class="p-name">IMSAK</span>
-        <span class="p-time" id="time-imsak">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="subuh">
-        <span class="p-name">SUBUH</span>
-        <span class="p-time" id="time-subuh">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="terbit">
-        <span class="p-name">TERBIT</span>
-        <span class="p-time" id="time-terbit">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="dhuha">
-        <span class="p-name">DHUHA</span>
-        <span class="p-time" id="time-dhuha">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="dzuhur">
-        <span class="p-name">DZUHUR</span>
-        <span class="p-time" id="time-dzuhur">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="ashar">
-        <span class="p-name">ASHAR</span>
-        <span class="p-time" id="time-ashar">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="maghrib">
-        <span class="p-name">MAGHRIB</span>
-        <span class="p-time" id="time-maghrib">--:--</span>
-      </div>
-      <div class="prayer-card" data-prayer="isya">
-        <span class="p-name">ISYA</span>
-        <span class="p-time" id="time-isya">--:--</span>
-      </div>
-    </section>
 
     <!-- ==================== RUNNING TEXT BAR ==================== -->
     <section class="ticker-bar" aria-label="Pengumuman Masjid">

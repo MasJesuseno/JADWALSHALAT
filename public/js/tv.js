@@ -83,6 +83,10 @@
   const elMurotalNpTitle = document.getElementById('murotal-np-title');
   const elMurotalNextInfo = document.getElementById('murotal-next-info');
   const btnStopMurotal = document.getElementById('btn-stop-murotal');
+  const elRekeningCard = document.getElementById('rekening-card');
+  const elRekeningBank = document.getElementById('rekening-bank');
+  const elRekeningNumber = document.getElementById('rekening-number');
+  const elRekeningName = document.getElementById('rekening-account-name');
 
   const adzanPlayer = document.getElementById('adzan-player');
   const murotalPlayer = document.getElementById('murotal-player');
@@ -595,6 +599,20 @@
       elMosqueOrg.hidden = true;
     }
     elMosqueLoc.textContent = [m.city, m.timezone].filter(Boolean).join(' • ');
+
+    // Tampilkan info rekening masjid bila nomor rekening sudah diisi
+    if (elRekeningCard) {
+      const bankNumber = String(m.bank_account_number || '').trim();
+      if (bankNumber) {
+        elRekeningBank.textContent = String(m.bank_name || '').trim();
+        elRekeningBank.hidden = !elRekeningBank.textContent;
+        elRekeningNumber.textContent = bankNumber;
+        elRekeningName.textContent = String(m.bank_account_name || '').trim() || '-';
+        elRekeningCard.hidden = false;
+      } else {
+        elRekeningCard.hidden = true;
+      }
+    }
 
     elDateGregorian.textContent = data.dateInfo?.gregorian || '';
     elDateHijri.textContent = data.dateInfo?.hijri || '';

@@ -175,6 +175,9 @@
       document.getElementById('s-hijri-offset').value = String(m.hijri_offset ?? 0);
       document.getElementById('s-slide-interval').value = m.slide_interval_seconds || 10;
       document.getElementById('s-adzan-dur').value = m.adzan_duration_seconds || 180;
+      document.getElementById('s-bank-name').value = m.bank_name || '';
+      document.getElementById('s-bank-number').value = m.bank_account_number || '';
+      document.getElementById('s-bank-account-name').value = m.bank_account_name || '';
 
       const ih = m.ihtiyath_json || {};
       ['imsak', 'subuh', 'terbit', 'dhuha', 'dzuhur', 'ashar', 'maghrib', 'isya'].forEach((k) => {
@@ -223,6 +226,9 @@
         hijri_offset: Number(document.getElementById('s-hijri-offset').value),
         slide_interval_seconds: Number(document.getElementById('s-slide-interval').value),
         adzan_duration_seconds: Number(document.getElementById('s-adzan-dur').value),
+        bank_name: document.getElementById('s-bank-name').value.trim(),
+        bank_account_number: document.getElementById('s-bank-number').value.trim(),
+        bank_account_name: document.getElementById('s-bank-account-name').value.trim(),
         ihtiyath_json: {
           imsak: Number(document.getElementById('ih-imsak').value),
           subuh: Number(document.getElementById('ih-subuh').value),
