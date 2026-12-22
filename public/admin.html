@@ -151,6 +151,13 @@
               <input type="number" min="15" max="600" id="s-adzan-dur" required />
             </div>
             <div class="field">
+              <label for="s-show-audio-panel">Tampilkan Panel Pemutaran Audio di Layar TV</label>
+              <select id="s-show-audio-panel">
+                <option value="1">Tampilkan — Panel Audio, Tarhim &amp; Murotal</option>
+                <option value="0">Sembunyikan — Ruang Layar Lebih Longgar</option>
+              </select>
+            </div>
+            <div class="field">
               <label for="s-bank-name">Nama Bank (Info Rekening di Layar TV)</label>
               <input type="text" id="s-bank-name" placeholder="Contoh: BSI / Bank Muamalat" />
             </div>
@@ -817,10 +824,17 @@
             <label for="em-pin">Ubah PIN Pengaturan TV (Opsional)</label>
             <input type="password" id="em-pin" placeholder="Kosongkan jika tetap (min 4 digit)" />
           </div>
+          <div class="field">
+            <label for="em-show-audio-panel">Panel Pemutaran Audio di TV</label>
+            <select id="em-show-audio-panel">
+              <option value="1">Tampilkan Panel Audio</option>
+              <option value="0">Sembunyikan (Lebih Longgar)</option>
+            </select>
+          </div>
           <div class="field checkbox-field">
             <label><input type="checkbox" id="em-active" checked /> Masjid Aktif</label>
           </div>
-          <div class="field align-end">
+          <div class="field align-end" style="grid-column: 1 / -1;">
             <button type="submit" class="btn btn-primary">💾 Simpan Data Masjid</button>
           </div>
         </div>

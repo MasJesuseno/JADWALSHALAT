@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS `mosques` (
   `iqomah_durations_json` JSON NOT NULL COMMENT 'Durasi hitung mundur iqomah (menit) per waktu shalat',
   `adzan_duration_seconds` INT UNSIGNED NOT NULL DEFAULT 180 COMMENT 'Durasi tampilan overlay adzan (detik)',
   `slide_interval_seconds` INT UNSIGNED NOT NULL DEFAULT 10 COMMENT 'Interval pergantian foto slide (detik)',
+  `show_audio_panel` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = tampilkan kartu pemutaran audio di layar TV/publik, 0 = sembunyikan',
   `bank_name` VARCHAR(100) NOT NULL DEFAULT '' COMMENT 'Nama bank untuk info rekening',
   `bank_account_number` VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'Nomor rekening masjid',
   `bank_account_name` VARCHAR(150) NOT NULL DEFAULT '' COMMENT 'Nama pemilik rekening',

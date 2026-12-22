@@ -77,6 +77,7 @@
   const elSlideCaption = document.getElementById('slide-caption');
   const elSlideDots = document.getElementById('slide-dots');
   const elTickerTrack = document.getElementById('ticker-track');
+  const elMurotalCard = document.getElementById('murotal-card');
   const elAudioBadge = document.getElementById('audio-status-badge');
   const btnEnableAudio = document.getElementById('btn-enable-audio');
   const elMurotalNowPlaying = document.getElementById('murotal-now-playing');
@@ -601,6 +602,12 @@
       elMosqueOrg.hidden = true;
     }
     elMosqueLoc.textContent = [m.city, m.timezone].filter(Boolean).join(' • ');
+
+    // Tampilkan / sembunyikan kartu pemutaran audio sesuai pengaturan masjid
+    if (elMurotalCard) {
+      const showAudioPanel = m.show_audio_panel !== 0 && m.show_audio_panel !== false;
+      elMurotalCard.hidden = !showAudioPanel;
+    }
 
     // Tampilkan info rekening masjid bila nomor rekening atau gambar QRIS sudah diisi
     if (elRekeningCard) {

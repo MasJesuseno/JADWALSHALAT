@@ -18,7 +18,7 @@ async function buildTvBootstrapPayload(mosqueId) {
   const [mosqueRows] = await pool.query(
     `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
             calculation_method, madhab, hijri_offset, ihtiyath_json, iqomah_durations_json,
-            adzan_duration_seconds, slide_interval_seconds,
+            adzan_duration_seconds, slide_interval_seconds, show_audio_panel,
             bank_name, bank_account_number, bank_account_name, bank_qris_path,
             active_adzan_audio_id, active_adzan_subuh_audio_id
      FROM mosques

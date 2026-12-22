@@ -237,6 +237,7 @@
       document.getElementById('s-hijri-offset').value = String(m.hijri_offset ?? 0);
       document.getElementById('s-slide-interval').value = m.slide_interval_seconds || 10;
       document.getElementById('s-adzan-dur').value = m.adzan_duration_seconds || 180;
+      document.getElementById('s-show-audio-panel').value = String(m.show_audio_panel === 0 ? 0 : 1);
       document.getElementById('s-bank-name').value = m.bank_name || '';
       document.getElementById('s-bank-number').value = m.bank_account_number || '';
       document.getElementById('s-bank-account-name').value = m.bank_account_name || '';
@@ -288,6 +289,7 @@
         hijri_offset: Number(document.getElementById('s-hijri-offset').value),
         slide_interval_seconds: Number(document.getElementById('s-slide-interval').value),
         adzan_duration_seconds: Number(document.getElementById('s-adzan-dur').value),
+        show_audio_panel: Number(document.getElementById('s-show-audio-panel').value),
         bank_name: document.getElementById('s-bank-name').value.trim(),
         bank_account_number: document.getElementById('s-bank-number').value.trim(),
         bank_account_name: document.getElementById('s-bank-account-name').value.trim(),
@@ -504,7 +506,7 @@
     loadSlides();
   });
 
-  async function loadSlides() {
+  async function loadSlides(highlightSlideId = null) {
     try {
       const filterVal = document.getElementById('slides-filter-mosque')?.value || '';
       const qs = filterVal ? `?mosque_id=${encodeURIComponent(filterVal)}` : '';
@@ -522,7 +524,7 @@
       grid.innerHTML = cachedSlides
         .map(
           (s, idx) => `
-          <div class="slide-card">
+          <div class="slide-card" data-slide-card="${s.id}">
             <img class="slide-thumb" src="${JSM.escapeHtml(s.image_path)}" alt="${JSM.escapeHtml(s.title)}" />
             <div class="slide-body">
               <div class="inline-actions" style="justify-content:space-between;">
@@ -545,6 +547,15 @@
           </div>`
         )
         .join('');
+
+      if (highlightSlideId) {
+        const targetCard = grid.querySelector(`[data-slide-card="${highlightSlideId}"]`);
+        if (targetCard) {
+          targetCard.classList.add('just-uploaded');
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => targetCard.classList.remove('just-uploaded'), 4500);
+        }
+      }
     } catch (err) {
       JSM.showToast(err.message, 'error');
     }
@@ -563,7 +574,8 @@
     if (fileInput.files.length) {
       fd.append('image', fileInput.files[0]);
     }
-    fd.append('mosque_id', document.getElementById('slide-mosque-id').value);
+    const chosenMosqueId = document.getElementById('slide-mosque-id').value;
+    fd.append('mosque_id', chosenMosqueId);
     fd.append('title', document.getElementById('slide-title').value.trim());
     fd.append('caption', document.getElementById('slide-caption').value.trim());
 
@@ -571,9 +583,18 @@
       const res = editId
         ? await JSM.apiFetch(`/api/slides/${editId}`, { method: 'PUT', body: fd })
         : await JSM.apiFetch('/api/slides', { method: 'POST', body: fd });
-      JSM.showToast(res.message, 'success');
+      const savedSlide = res.slide;
+      const orderInfo = savedSlide?.sort_order ? ` (Urutan #${savedSlide.sort_order})` : '';
+      JSM.showToast(`${res.message}${orderInfo}`, 'success');
       resetSlideForm();
-      loadSlides();
+
+      // Pastikan filter masjid tidak menyembunyikan slide yang baru diunggah
+      const filterSel = document.getElementById('slides-filter-mosque');
+      if (filterSel && filterSel.value && filterSel.value !== 'all' && String(filterSel.value) !== String(chosenMosqueId)) {
+        filterSel.value = String(chosenMosqueId);
+      }
+
+      await loadSlides(savedSlide?.id || null);
     } catch (err) {
       JSM.showToast(err.message, 'error');
     }
@@ -1531,6 +1552,7 @@
       methodSel.value = m.calculation_method || 'KEMENAG';
 
       document.getElementById('em-pin').value = '';
+      document.getElementById('em-show-audio-panel').value = String(m.show_audio_panel === 0 ? 0 : 1);
       document.getElementById('em-active').checked = Boolean(m.is_active);
 
       renderModalMosqueUsers(data.users || []);
@@ -1568,6 +1590,7 @@
           longitude: Number(document.getElementById('em-lng').value),
           timezone: document.getElementById('em-tz').value,
           calculation_method: document.getElementById('em-method').value,
+          show_audio_panel: Number(document.getElementById('em-show-audio-panel').value),
           is_active: document.getElementById('em-active').checked ? 1 : 0,
           new_admin_pin: document.getElementById('em-pin').value.trim() || undefined
         }

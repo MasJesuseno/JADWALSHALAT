@@ -22,7 +22,7 @@ router.get('/settings', authenticate, requireAdmin, async (req, res, next) => {
     const [rows] = await pool.query(
       `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
               calculation_method, madhab, hijri_offset, ihtiyath_json, iqomah_durations_json,
-              adzan_duration_seconds, slide_interval_seconds,
+              adzan_duration_seconds, slide_interval_seconds, show_audio_panel,
               bank_name, bank_account_number, bank_account_name, bank_qris_path,
               active_adzan_audio_id, active_adzan_subuh_audio_id, created_at, updated_at
        FROM mosques
@@ -73,6 +73,7 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
       iqomah_durations_json,
       adzan_duration_seconds = 180,
       slide_interval_seconds = 10,
+      show_audio_panel = 1,
       bank_name = '',
       bank_account_number = '',
       bank_account_name = '',
@@ -112,6 +113,7 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
 
     const safeSlideInterval = Math.min(Math.max(Number(slide_interval_seconds) || 10, 3), 300);
     const safeAdzanDuration = Math.min(Math.max(Number(adzan_duration_seconds) || 180, 15), 600);
+    const safeShowAudioPanel = show_audio_panel === 0 || show_audio_panel === '0' || show_audio_panel === false ? 0 : 1;
     const safeHijriOffset = Math.min(Math.max(Number(hijri_offset) || 0, -2), 2);
     const safeMadhab = String(madhab) === 'Hanafi' ? 'Hanafi' : 'Shafi';
 
@@ -130,6 +132,7 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
       JSON.stringify(cleanIqomah),
       safeAdzanDuration,
       safeSlideInterval,
+      safeShowAudioPanel,
       String(bank_name || '').trim(),
       String(bank_account_number || '').trim(),
       String(bank_account_name || '').trim()
@@ -150,7 +153,7 @@ router.put('/settings', authenticate, requireAdmin, async (req, res, next) => {
            latitude = ?, longitude = ?, timezone = ?,
            calculation_method = ?, madhab = ?, hijri_offset = ?,
            ihtiyath_json = ?, iqomah_durations_json = ?,
-           adzan_duration_seconds = ?, slide_interval_seconds = ?,
+           adzan_duration_seconds = ?, slide_interval_seconds = ?, show_audio_panel = ?,
            bank_name = ?, bank_account_number = ?, bank_account_name = ?
            ${pinClause}
        WHERE id = ?`,
@@ -481,7 +484,7 @@ router.get('/:id', authenticate, requireAdmin, async (req, res, next) => {
     const [rows] = await pool.query(
       `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
               calculation_method, madhab, hijri_offset, slide_interval_seconds, adzan_duration_seconds,
-              is_active, created_at, updated_at
+              show_audio_panel, is_active, created_at, updated_at
        FROM mosques
        WHERE id = ?
        LIMIT 1`,
@@ -546,6 +549,12 @@ router.put('/:id', authenticate, requireAdmin, async (req, res, next) => {
     const timezone = req.body.timezone !== undefined ? String(req.body.timezone).trim() : cur.timezone;
     const calculationMethod =
       req.body.calculation_method !== undefined ? String(req.body.calculation_method).trim() : cur.calculation_method;
+    const showAudioPanel =
+      req.body.show_audio_panel !== undefined
+        ? req.body.show_audio_panel === 0 || req.body.show_audio_panel === '0' || req.body.show_audio_panel === false
+          ? 0
+          : 1
+        : cur.show_audio_panel ?? 1;
     const isActive =
       req.body.is_active !== undefined ? (req.body.is_active ? 1 : 0) : cur.is_active;
 
@@ -556,7 +565,7 @@ router.put('/:id', authenticate, requireAdmin, async (req, res, next) => {
       return res.status(400).json({ message: 'Koordinat latitude/longitude tidak valid.' });
     }
 
-    const params = [name, code, organization, address, city, latNum, lngNum, timezone, calculationMethod, isActive];
+    const params = [name, code, organization, address, city, latNum, lngNum, timezone, calculationMethod, showAudioPanel, isActive];
     let pinClause = '';
     if (req.body.new_admin_pin && String(req.body.new_admin_pin).trim().length >= 4) {
       pinClause = ', admin_pin_hash = ?';
@@ -567,7 +576,7 @@ router.put('/:id', authenticate, requireAdmin, async (req, res, next) => {
     await pool.query(
       `UPDATE mosques
        SET name = ?, code = ?, organization = ?, address = ?, city = ?,
-           latitude = ?, longitude = ?, timezone = ?, calculation_method = ?, is_active = ?
+           latitude = ?, longitude = ?, timezone = ?, calculation_method = ?, show_audio_panel = ?, is_active = ?
            ${pinClause}
        WHERE id = ?`,
       params

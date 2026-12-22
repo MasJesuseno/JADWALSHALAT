@@ -115,7 +115,7 @@ router.get('/me', authenticate, async (req, res, next) => {
     const [rows] = await pool.query(
       `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
               calculation_method, madhab, hijri_offset, ihtiyath_json, iqomah_durations_json,
-              adzan_duration_seconds, slide_interval_seconds,
+              adzan_duration_seconds, slide_interval_seconds, show_audio_panel,
               active_adzan_audio_id, active_adzan_subuh_audio_id
        FROM mosques
        WHERE id = ?

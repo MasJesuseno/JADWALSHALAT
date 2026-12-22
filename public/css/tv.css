@@ -491,6 +491,10 @@ html, body {
   gap: 1vh;
 }
 
+.murotal-card[hidden] {
+  display: none;
+}
+
 .murotal-card-header {
   display: flex;
   align-items: center;
