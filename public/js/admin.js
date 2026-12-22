@@ -134,6 +134,67 @@
     }
   });
 
+  function renderQrisUI(qrisPath) {
+    const previewImg = document.getElementById('qris-preview');
+    const placeholder = document.getElementById('qris-placeholder');
+    const deleteBtn = document.getElementById('btn-delete-qris');
+
+    if (qrisPath) {
+      const bustUrl = `${qrisPath}${qrisPath.includes('?') ? '&' : '?'}t=${Date.now()}`;
+      previewImg.src = bustUrl;
+      previewImg.hidden = false;
+      placeholder.hidden = true;
+      deleteBtn.hidden = false;
+    } else {
+      previewImg.removeAttribute('src');
+      previewImg.hidden = true;
+      placeholder.hidden = false;
+      deleteBtn.hidden = true;
+    }
+  }
+
+  document.getElementById('qris-file').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const previewImg = document.getElementById('qris-preview');
+    const placeholder = document.getElementById('qris-placeholder');
+    previewImg.src = URL.createObjectURL(file);
+    previewImg.hidden = false;
+    placeholder.hidden = true;
+  });
+
+  document.getElementById('btn-upload-qris').addEventListener('click', async () => {
+    const fileInput = document.getElementById('qris-file');
+    if (!fileInput.files?.length) {
+      JSM.showToast('Pilih file gambar QRIS terlebih dahulu.', 'error');
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append('qris', fileInput.files[0]);
+
+    try {
+      const res = await JSM.apiFetch('/api/mosque/qris', { method: 'POST', body: fd });
+      renderQrisUI(res.bank_qris_path);
+      fileInput.value = '';
+      JSM.showToast(res.message, 'success');
+    } catch (err) {
+      JSM.showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-delete-qris').addEventListener('click', async () => {
+    if (!confirm('Hapus gambar QRIS dari layar TV?')) return;
+    try {
+      const res = await JSM.apiFetch('/api/mosque/qris', { method: 'DELETE' });
+      renderQrisUI(null);
+      document.getElementById('qris-file').value = '';
+      JSM.showToast(res.message, 'success');
+    } catch (err) {
+      JSM.showToast(err.message, 'error');
+    }
+  });
+
   async function loadSettings() {
     try {
       const [meData, settingsData] = await Promise.all([
@@ -147,6 +208,7 @@
         m.organization ? `${m.name} — ${m.organization}` : m.name;
       document.getElementById('sidebar-user-badge').textContent = `Login: ${u.username} (${u.role})`;
       renderMosquePhotoUI(m.photo_path || null);
+      renderQrisUI(m.bank_qris_path || null);
 
       // Populate select options
       const tzSelect = document.getElementById('s-tz');

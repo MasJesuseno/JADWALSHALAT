@@ -87,6 +87,8 @@
   const elRekeningBank = document.getElementById('rekening-bank');
   const elRekeningNumber = document.getElementById('rekening-number');
   const elRekeningName = document.getElementById('rekening-account-name');
+  const elRekeningQrisWrap = document.getElementById('rekening-qris-wrap');
+  const elRekeningQrisImg = document.getElementById('rekening-qris-img');
 
   const adzanPlayer = document.getElementById('adzan-player');
   const murotalPlayer = document.getElementById('murotal-player');
@@ -600,14 +602,26 @@
     }
     elMosqueLoc.textContent = [m.city, m.timezone].filter(Boolean).join(' • ');
 
-    // Tampilkan info rekening masjid bila nomor rekening sudah diisi
+    // Tampilkan info rekening masjid bila nomor rekening atau gambar QRIS sudah diisi
     if (elRekeningCard) {
       const bankNumber = String(m.bank_account_number || '').trim();
-      if (bankNumber) {
+      const qrisPath = String(m.bank_qris_path || '').trim();
+      if (bankNumber || qrisPath) {
         elRekeningBank.textContent = String(m.bank_name || '').trim();
         elRekeningBank.hidden = !elRekeningBank.textContent;
-        elRekeningNumber.textContent = bankNumber;
+        elRekeningNumber.textContent = bankNumber || '—';
+        elRekeningNumber.hidden = !bankNumber;
         elRekeningName.textContent = String(m.bank_account_name || '').trim() || '-';
+        elRekeningName.parentElement.hidden = !bankNumber;
+        if (elRekeningQrisWrap && elRekeningQrisImg) {
+          if (qrisPath) {
+            elRekeningQrisImg.src = qrisPath;
+            elRekeningQrisWrap.hidden = false;
+          } else {
+            elRekeningQrisImg.removeAttribute('src');
+            elRekeningQrisWrap.hidden = true;
+          }
+        }
         elRekeningCard.hidden = false;
       } else {
         elRekeningCard.hidden = true;

@@ -23,6 +23,7 @@ async function main() {
   await addColumnIfMissing('bank_name', "VARCHAR(100) NOT NULL DEFAULT '' COMMENT 'Nama bank untuk info rekening'");
   await addColumnIfMissing('bank_account_number', "VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'Nomor rekening masjid'");
   await addColumnIfMissing('bank_account_name', "VARCHAR(150) NOT NULL DEFAULT '' COMMENT 'Nama pemilik rekening'");
+  await addColumnIfMissing('bank_qris_path', "VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL path gambar QRIS masjid'");
   await pool.end();
 }
 

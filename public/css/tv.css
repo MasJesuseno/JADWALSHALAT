@@ -386,6 +386,36 @@ html, body {
   font-weight: 600;
 }
 
+.rekening-qris-wrap {
+  margin-top: 0.8vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rekening-qris-wrap[hidden] {
+  display: none;
+}
+
+.rekening-qris-img {
+  width: clamp(90px, 9vw, 170px);
+  height: clamp(90px, 9vw, 170px);
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 4px;
+  display: block;
+}
+
+.rekening-qris-label {
+  font-size: clamp(9px, 0.7vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--gold-300);
+  text-transform: uppercase;
+}
+
 .countdown-card {
   flex: 1 1 auto;
   min-height: 0;

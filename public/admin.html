@@ -164,6 +164,24 @@
             </div>
           </div>
 
+          <div class="qris-upload-box">
+            <div class="qris-preview-box">
+              <img id="qris-preview" alt="Gambar QRIS" hidden />
+              <span id="qris-placeholder" class="qris-placeholder">Belum ada QRIS</span>
+            </div>
+            <div class="qris-controls">
+              <label for="qris-file">Upload Gambar QRIS (Info Rekening di Layar TV)</label>
+              <p class="card-sub" style="margin-bottom:10px;">
+                Gambar QRIS ditampilkan di kartu rekening layar TV. Format JPG, PNG, WebP, atau SVG (maks. 10 MB).
+              </p>
+              <div class="inline-actions">
+                <input type="file" id="qris-file" accept="image/*" style="max-width:300px;" />
+                <button type="button" id="btn-upload-qris" class="btn btn-primary">⬆ Upload QRIS</button>
+                <button type="button" id="btn-delete-qris" class="btn btn-danger" hidden>Hapus QRIS</button>
+              </div>
+            </div>
+          </div>
+
           <hr class="divider" />
 
           <h3>Koreksi Menit (Ihtiyath) per Waktu Shalat</h3>

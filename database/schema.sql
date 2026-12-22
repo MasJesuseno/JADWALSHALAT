@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS `mosques` (
   `bank_name` VARCHAR(100) NOT NULL DEFAULT '' COMMENT 'Nama bank untuk info rekening',
   `bank_account_number` VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'Nomor rekening masjid',
   `bank_account_name` VARCHAR(150) NOT NULL DEFAULT '' COMMENT 'Nama pemilik rekening',
+  `bank_qris_path` VARCHAR(255) NULL DEFAULT NULL COMMENT 'URL path gambar QRIS masjid',
   `active_adzan_audio_id` INT UNSIGNED NULL COMMENT 'FK ke audio_files untuk adzan reguler',
   `active_adzan_subuh_audio_id` INT UNSIGNED NULL COMMENT 'FK ke audio_files untuk adzan Subuh',
   `admin_pin_hash` VARCHAR(255) NULL COMMENT 'Hash bcrypt PIN untuk membuka panel pengaturan dari layar TV',

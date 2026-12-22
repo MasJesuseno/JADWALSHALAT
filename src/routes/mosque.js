@@ -23,7 +23,7 @@ router.get('/settings', authenticate, requireAdmin, async (req, res, next) => {
       `SELECT id, code, name, organization, photo_path, address, city, latitude, longitude, timezone,
               calculation_method, madhab, hijri_offset, ihtiyath_json, iqomah_durations_json,
               adzan_duration_seconds, slide_interval_seconds,
-              bank_name, bank_account_number, bank_account_name,
+              bank_name, bank_account_number, bank_account_name, bank_qris_path,
               active_adzan_audio_id, active_adzan_subuh_audio_id, created_at, updated_at
        FROM mosques
        WHERE id = ?
@@ -395,6 +395,65 @@ router.delete('/photo', authenticate, requireAdmin, async (req, res, next) => {
     res.json({
       message: 'Foto masjid dikembalikan ke ikon default.',
       photo_path: null
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/mosque/qris
+ * Unggah / ubah gambar QRIS masjid aktif (multipart/form-data: qris)
+ */
+router.post('/qris', authenticate, requireAdmin, uploadMosquePhoto.single('qris'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'File gambar QRIS wajib dipilih.' });
+    }
+
+    const mosqueId = req.user.mosqueId;
+    const [[existing]] = await pool.query(
+      'SELECT bank_qris_path FROM mosques WHERE id = ? LIMIT 1',
+      [mosqueId]
+    );
+
+    const newQrisPath = `/uploads/mosques/${req.file.filename}`;
+    await pool.query('UPDATE mosques SET bank_qris_path = ? WHERE id = ?', [newQrisPath, mosqueId]);
+
+    if (existing?.bank_qris_path) {
+      safeDeleteUploadedFile(existing.bank_qris_path);
+    }
+
+    res.json({
+      message: 'Gambar QRIS berhasil diperbarui.',
+      bank_qris_path: newQrisPath
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * DELETE /api/mosque/qris
+ * Hapus gambar QRIS masjid
+ */
+router.delete('/qris', authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const mosqueId = req.user.mosqueId;
+    const [[existing]] = await pool.query(
+      'SELECT bank_qris_path FROM mosques WHERE id = ? LIMIT 1',
+      [mosqueId]
+    );
+
+    await pool.query('UPDATE mosques SET bank_qris_path = NULL WHERE id = ?', [mosqueId]);
+
+    if (existing?.bank_qris_path) {
+      safeDeleteUploadedFile(existing.bank_qris_path);
+    }
+
+    res.json({
+      message: 'Gambar QRIS berhasil dihapus.',
+      bank_qris_path: null
     });
   } catch (err) {
     next(err);
